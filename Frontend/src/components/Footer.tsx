@@ -78,6 +78,11 @@ export default function Footer() {
                     Range Rover
                   </Link>
                 </li>
+                <li>
+                  <Link href="/products?brand=TOYOTA" className="hover:text-[#00C2CB] transition-colors">
+                    Toyota
+                  </Link>
+                </li>
               </ul>
             </div>
 

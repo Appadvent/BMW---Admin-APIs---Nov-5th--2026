@@ -499,6 +499,7 @@ function SupportInquiryContent() {
                       { value: "Mercedes-Benz", label: "MERCEDES-BENZ" },
                       { value: "Audi", label: "AUDI" },
                       { value: "Range Rover", label: "RANGE ROVER" },
+                      { value: "Toyota", label: "TOYOTA" },
                       { value: "Porsche", label: "PORSCHE" },
                     ]}
                   />

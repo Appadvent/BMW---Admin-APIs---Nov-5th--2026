@@ -213,6 +213,13 @@ function ProductsContent() {
         subtitle: 'Choose by vehicle and technical parameters. Availability and compatibility are confirmed in response to inquiries.',
       };
     }
+    if (b === 'toyota') {
+      return {
+        breadcrumb: 'PARTS / TOYOTA',
+        title: 'Toyota parts',
+        subtitle: 'Choose by vehicle and technical parameters. Availability and compatibility are confirmed in response to inquiries.',
+      };
+    }
 
     // Default general catalogue
     return {
@@ -258,6 +265,21 @@ function ProductsContent() {
         'Q7 (4M)',
         'Q8 (4M8)',
         'S3 (8Y)',
+      ];
+    }
+    if (b === 'toyota') {
+      return [
+        'Prado',
+        'Land Cruiser',
+        'Camry',
+        'Corolla',
+        'Crown',
+        'Avalon',
+        'RAV4',
+        'Highlander',
+        'Vios',
+        'Levin',
+        'C-HR',
       ];
     }
     return [
@@ -341,6 +363,10 @@ function ProductsContent() {
           }
         } else if (target.includes('audi')) {
           if (!pMake.includes('audi') && !pBadge.includes('audi') && !pTitle.includes('audi')) {
+            return false;
+          }
+        } else if (target.includes('toyota')) {
+          if (!pMake.includes('toyota') && !pBadge.includes('toyota') && !pTitle.includes('toyota')) {
             return false;
           }
         } else {
@@ -657,6 +683,7 @@ function ProductsContent() {
                     { id: 'Mercedes-Benz', label: 'MERCEDES-BENZ' },
                     { id: 'Audi', label: 'AUDI' },
                     { id: 'Range Rover', label: 'RANGE ROVER' },
+                    { id: 'TOYOTA', label: 'TOYOTA' },
                   ].map((item) => {
                     const isChecked =
                       selectedBrand.toLowerCase().includes(item.id.toLowerCase()) ||

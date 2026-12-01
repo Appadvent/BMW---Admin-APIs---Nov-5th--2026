@@ -550,6 +550,7 @@ const ProductForm: React.FC = () => {
                       { value: "MERCEDES-BENZ", label: "MERCEDES-BENZ" },
                       { value: "AUDI", label: "AUDI" },
                       { value: "RANGE ROVER", label: "RANGE ROVER" },
+                      { value: "TOYOTA", label: "TOYOTA" },
                     ]}
                   />
                 </Form.Item>

@@ -14,8 +14,9 @@
     "prisma:deploy": "npx prisma migrate deploy",
     "db:clear": "npx ts-node src/scripts/clearData.ts",
     "db:seed": "npx ts-node src/scripts/seedAutomotiveCatalog.ts",
+    "db:seed-toyota": "npx ts-node src/scripts/seedToyotaLights.ts",
     "db:reset": "npm run db:clear && npm run seed",
-    "seed": "npx ts-node src/scripts/clearData.ts && npx ts-node src/scripts/seedAutomotiveCatalog.ts && npx ts-node src/scripts/seedBanners.ts && npx ts-node src/scripts/seedAutomotiveGuides.ts"
+    "seed": "npx ts-node src/scripts/clearData.ts && npx ts-node src/scripts/seedAutomotiveCatalog.ts && npx ts-node src/scripts/seedToyotaLights.ts && npx ts-node src/scripts/seedBanners.ts && npx ts-node src/scripts/seedAutomotiveGuides.ts"
   },
   "keywords": [],
   "author": "",
