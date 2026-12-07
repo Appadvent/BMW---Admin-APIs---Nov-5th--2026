@@ -3,6 +3,7 @@ import Navbar from "@/components/Navber";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 import { ArrowLeft, Clock, ShieldCheck, FileText } from "lucide-react";
+import { useLanguage } from "../utils/LanguageContext";
 
 interface PolicyPageProps {
   expectedTypes: string[];
@@ -15,6 +16,7 @@ export default function PolicyPageView({
   fallbackTitle,
   defaultDescription,
 }: PolicyPageProps) {
+  const { language, t } = useLanguage();
   const [pageData, setPageData] = useState<{
     title: string;
     content: string;
@@ -54,12 +56,12 @@ export default function PolicyPageView({
   const displayTitle = pageData?.title || fallbackTitle;
   const displayContent = pageData?.content || "";
   const lastUpdated = pageData?.updatedAt
-    ? new Date(pageData.updatedAt).toLocaleDateString("en-US", {
+    ? new Date(pageData.updatedAt).toLocaleDateString(language === "pl" ? "pl-PL" : "en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
     })
-    : "November 2025";
+    : t.policy.defaultDate;
 
   return (
     <div className="min-h-screen bg-[#081516] text-[#E5E7EB] flex flex-col font-sans selection:bg-[#00C2CB] selection:text-black">
@@ -75,7 +77,7 @@ export default function PolicyPageView({
               size={16}
               className="group-hover:-translate-x-1 transition-transform"
             />
-            <span>Back to Home</span>
+            <span>{t.policy.backToHome}</span>
           </Link>
         </div>
 
@@ -83,7 +85,7 @@ export default function PolicyPageView({
         <div className="mb-10 pb-8 border-b border-[#1E293B]">
           <div className="flex items-center gap-2 text-[#00C2CB] text-xs font-semibold uppercase tracking-wider mb-2">
             <ShieldCheck size={16} />
-            <span>Official Policy & Legal Terms</span>
+            <span>{t.policy.officialTerms}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
             {displayTitle}
@@ -91,7 +93,7 @@ export default function PolicyPageView({
           <div className="flex items-center gap-4 text-xs text-[#77797C] mt-4">
             <div className="flex items-center gap-1.5">
               <Clock size={14} className="text-[#00C2CB]" />
-              <span>Last updated: {lastUpdated}</span>
+              <span>{t.policy.lastUpdated} {lastUpdated}</span>
             </div>
             <span>•</span>
             <span>Motorium Automotive</span>
@@ -102,7 +104,7 @@ export default function PolicyPageView({
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center space-y-4">
             <div className="w-10 h-10 border-2 border-[#00C2CB] border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm text-[#77797C]">Loading policy content...</p>
+            <p className="text-sm text-[#77797C]">{t.policy.loadingContent}</p>
           </div>
         ) : displayContent ? (
           <div

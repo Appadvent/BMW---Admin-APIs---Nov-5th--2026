@@ -10,12 +10,14 @@ import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import AnimatedText from "@/components/AnimatedText";
 import CustomSelect from "@/components/CustomSelect";
+import { useLanguage } from "@/utils/LanguageContext";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 function ContactUsContent() {
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const searchParams = useSearchParams();
 
@@ -90,23 +92,23 @@ function ContactUsContent() {
   const validateField = (fieldName: string, value: string): string => {
     switch (fieldName) {
       case "name":
-        if (!value.trim()) return "First and last name is required";
-        if (value.trim().length < 2) return "Minimum 2 characters required";
+        if (!value.trim()) return t.contact.errors.nameRequired;
+        if (value.trim().length < 2) return t.contact.errors.nameMin;
         return "";
 
       case "email":
-        if (!value.trim()) return "Email address is required";
+        if (!value.trim()) return t.contact.errors.emailRequired;
         const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
         if (!emailRegex.test(value.trim())) {
-          return "Please enter a valid email address";
+          return t.contact.errors.emailInvalid;
         }
         return "";
 
       case "phone":
-        if (!value.trim()) return "Phone number is required";
+        if (!value.trim()) return t.contact.errors.phoneRequired;
         const cleanPhone = value.replace(/[\s-+()]/g, "");
         if (cleanPhone.length < 7 || cleanPhone.length > 18) {
-          return "Please enter a valid phone number with area code";
+          return t.contact.errors.phoneInvalid;
         }
         return "";
 
@@ -205,7 +207,7 @@ function ContactUsContent() {
         {/* Title Section (Matching exact Figma typography specifications) */}
         <div className="gsap-contact-header mb-12 sm:mb-14">
           <AnimatedText
-            text="Contact us"
+            text={t.contact.title}
             variant="typewriter-char"
             as="h1"
             start="top 85%"
@@ -221,7 +223,7 @@ function ContactUsContent() {
             className="text-white text-3xl sm:text-4xl lg:text-[44px] mb-4 sm:mb-5 tracking-[-1px] sm:tracking-[-2.43px]"
           />
           <AnimatedText
-            text="The more accurate the vehicle data you provide, the more efficiently we will be able to check compatibility and delivery options."
+            text={t.contact.subtitle}
             variant="smooth-paragraph"
             as="p"
             start="top 85%"
@@ -248,7 +250,7 @@ function ContactUsContent() {
             <div>
               {/* Heading matching Figma Image 2 */}
               <AnimatedText
-                text="Parts department"
+                text={t.contact.partsDepartment}
                 variant="typewriter-char"
                 as="h2"
                 start="top 85%"
@@ -269,7 +271,7 @@ function ContactUsContent() {
                 {/* E-MAIL */}
                 <div className="pb-5 border-b border-[#202d33]">
                   <span className="block text-[11px] font-medium tracking-[0.1em] text-[#6b7b83] uppercase mb-1">
-                    E-MAIL
+                    {t.contact.emailLabel}
                   </span>
                   <a
                     href="mailto:kontakt@motorium.pl"
@@ -282,7 +284,7 @@ function ContactUsContent() {
                 {/* PHONE */}
                 <div className="pb-5 border-b border-[#202d33]">
                   <span className="block text-[11px] font-medium tracking-[0.1em] text-[#6b7b83] uppercase mb-1">
-                    PHONE
+                    {t.contact.phoneLabel}
                   </span>
                   <a
                     href="tel:+48000000000"
@@ -295,10 +297,10 @@ function ContactUsContent() {
                 {/* WORKING HOURS */}
                 <div>
                   <span className="block text-[11px] font-medium tracking-[0.1em] text-[#6b7b83] uppercase mb-1">
-                    WORKING HOURS
+                    {t.contact.workingHoursLabel}
                   </span>
                   <p className="text-[15px] font-normal text-white">
-                    Mon.–Fri. · 9:00AM - 10:00PM
+                    {t.contact.workingHoursValue}
                   </p>
                 </div>
               </div>
@@ -319,7 +321,7 @@ function ContactUsContent() {
                 >
                   <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
                 </svg>
-                <span>WhatsApp</span>
+                <span>{t.contact.whatsapp}</span>
               </a>
             </div>
           </div>
@@ -331,7 +333,7 @@ function ContactUsContent() {
             {/* Header matching Figma */}
             <div className="mb-8">
               <AnimatedText
-                text="Contact us"
+                text={t.contact.formTitle}
                 variant="typewriter-char"
                 as="h2"
                 start="top 85%"
@@ -346,14 +348,14 @@ function ContactUsContent() {
                 className="text-white mb-2"
               />
               <p className="text-[13px] text-[#9CA2A2]">
-                Please fill the form , we will get back to you in 24 hours.
+                {t.contact.formSubtitle}
               </p>
             </div>
 
             {contactSuccess && (
               <div className="mb-6 p-4 bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 flex items-center space-x-3 text-sm">
                 <CheckCircle size={20} className="shrink-0 text-emerald-400" />
-                <span>Your message has been sent successfully! We will get back to you within 24 hours.</span>
+                <span>{t.contact.successMessage}</span>
               </div>
             )}
 
@@ -362,7 +364,7 @@ function ContactUsContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#A6B0B5] uppercase mb-2">
-                    FIRST AND LAST NAME *
+                    {t.contact.nameLabel}
                   </label>
                   <input
                     type="text"
@@ -387,7 +389,7 @@ function ContactUsContent() {
 
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#A6B0B5] uppercase mb-2">
-                    EMAIL ADDRESS *
+                    {t.contact.emailInputLabel}
                   </label>
                   <input
                     type="email"
@@ -415,7 +417,7 @@ function ContactUsContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#A6B0B5] uppercase mb-2">
-                    PHONE WITH AREA CODE *
+                    {t.contact.phoneInputLabel}
                   </label>
                   <input
                     type="tel"
@@ -440,22 +442,22 @@ function ContactUsContent() {
 
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#A6B0B5] uppercase mb-2">
-                    COUNTRY
+                    {t.contact.countryLabel}
                   </label>
                   <CustomSelect
                     value={formData.country}
                     onChange={(val) => setFormData((prev) => ({ ...prev, country: val }))}
-                    placeholder="Select"
+                    placeholder={t.contact.selectPlaceholder}
                     options={[
-                      { value: "Poland", label: "Poland" },
-                      { value: "Germany", label: "Germany" },
-                      { value: "United Kingdom", label: "United Kingdom" },
-                      { value: "United States", label: "United States" },
-                      { value: "France", label: "France" },
-                      { value: "Italy", label: "Italy" },
-                      { value: "Spain", label: "Spain" },
-                      { value: "Netherlands", label: "Netherlands" },
-                      { value: "Other", label: "Other" },
+                      { value: "Poland", label: t.contact.countries.Poland },
+                      { value: "Germany", label: t.contact.countries.Germany },
+                      { value: "United Kingdom", label: t.contact.countries["United Kingdom"] },
+                      { value: "United States", label: t.contact.countries["United States"] },
+                      { value: "France", label: t.contact.countries.France },
+                      { value: "Italy", label: t.contact.countries.Italy },
+                      { value: "Spain", label: t.contact.countries.Spain },
+                      { value: "Netherlands", label: t.contact.countries.Netherlands },
+                      { value: "Other", label: t.contact.countries.Other },
                     ]}
                   />
                 </div>
@@ -465,12 +467,12 @@ function ContactUsContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#A6B0B5] uppercase mb-2">
-                    VEHICLE BRAND
+                    {t.contact.vehicleBrandLabel}
                   </label>
                   <CustomSelect
                     value={formData.vehicleBrand}
                     onChange={(val) => setFormData((prev) => ({ ...prev, vehicleBrand: val }))}
-                    placeholder="Select"
+                    placeholder={t.contact.selectPlaceholder}
                     options={[
                       { value: "BMW", label: "BMW" },
                       { value: "Mercedes-Benz", label: "MERCEDES-BENZ" },
@@ -484,7 +486,7 @@ function ContactUsContent() {
 
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#A6B0B5] uppercase mb-2">
-                    MODEL AND GENERATION
+                    {t.contact.modelGenLabel}
                   </label>
                   <input
                     type="text"
@@ -500,14 +502,14 @@ function ContactUsContent() {
               {/* Row 4: ADDITIONAL MESSAGE */}
               <div>
                 <label className="block text-[11px] font-bold tracking-[0.08em] text-[#A6B0B5] uppercase mb-2">
-                  ADDITIONAL MESSAGE
+                  {t.contact.messageLabel}
                 </label>
                 <textarea
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   rows={4}
-                  placeholder="Describe the part you are looking for and the vehicle specifications."
+                  placeholder={t.contact.messagePlaceholder}
                   className="w-full px-4 py-3 bg-[#192429] text-white border border-[#253238] text-sm focus:outline-none focus:border-[#33FDFF] transition-colors resize-none placeholder-[#6b7b83]"
                 ></textarea>
               </div>
@@ -519,7 +521,7 @@ function ContactUsContent() {
                   disabled={contactLoading}
                   className="w-full bg-[#E32626] hover:bg-[#c91d1d] active:bg-[#b51616] text-white font-medium text-[15px] py-4 px-6 rounded-none flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                 >
-                  <span>{contactLoading ? "Submitting..." : "Submit"}</span>
+                  <span>{contactLoading ? t.contact.submitting : t.contact.submit}</span>
                   <ArrowRight size={17} />
                 </button>
               </div>
