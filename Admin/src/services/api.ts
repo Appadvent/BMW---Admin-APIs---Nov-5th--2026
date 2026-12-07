@@ -182,6 +182,36 @@ export const productService = {
     console.log("Delete product response:", response.data);
     return response.data;
   },
+
+  downloadBulkSample: async (format: "xlsx" | "csv" = "xlsx") => {
+    const response = await api.get("/api/product/bulk-sample", {
+      params: { format },
+      responseType: "blob",
+    });
+    return response.data as Blob;
+  },
+
+  exportProducts: async (
+    format: "xlsx" | "csv" = "xlsx",
+    params?: { search?: string; categoryId?: number; make?: string }
+  ) => {
+    const response = await api.get("/api/product/export", {
+      params: { format, ...(params || {}) },
+      responseType: "blob",
+    });
+    return response.data as Blob;
+  },
+
+  bulkUploadProducts: async (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await api.post("/api/product/bulk-upload", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return response.data;
+  },
 };
 
 

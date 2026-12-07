@@ -25,6 +25,8 @@ import {
   FileText,
   Calendar,
   GitBranch,
+  Copy,
+  Check,
 } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../store/store";
@@ -41,7 +43,19 @@ const CategoryList: React.FC = () => {
 
   const { categories, loading } = useSelector((state: RootState) => state.categories);
   const [searchText, setSearchText] = useState("");
+  const [copiedId, setCopiedId] = useState<number | null>(null);
   const [isSubcategoryModalOpen, setIsSubcategoryModalOpen] = useState(false);
+
+  const handleCopyCategoryId = async (id: number) => {
+    try {
+      await navigator.clipboard.writeText(String(id));
+      setCopiedId(id);
+      message.success(`Copied Category ID: ${id}`);
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
+    } catch {
+      message.error("Failed to copy Category ID");
+    }
+  };
   const [selectedCategoryForSub, setSelectedCategoryForSub] = useState<any | null>(null);
 
   useEffect(() => {
@@ -104,9 +118,16 @@ const CategoryList: React.FC = () => {
               <Text strong className="text-gray-900 text-sm font-semibold truncate block">
                 {record.name}
               </Text>
-              <Tag color="purple" className="text-[10px] px-1.5 py-0 leading-tight rounded">
-                ID #{record.id}
-              </Tag>
+              <Tooltip title="Click to copy Category ID for bulk upload">
+                <Tag
+                  color={copiedId === record.id ? "green" : "purple"}
+                  onClick={() => handleCopyCategoryId(record.id)}
+                  className="text-[11px] px-2 py-0.5 leading-tight rounded cursor-pointer inline-flex items-center gap-1 hover:opacity-85 select-none transition-colors"
+                >
+                  <span>ID: {record.id}</span>
+                  {copiedId === record.id ? <Check size={11} /> : <Copy size={11} />}
+                </Tag>
+              </Tooltip>
             </div>
             <span className="text-xs text-gray-400">
               Created {record.createdAt ? new Date(record.createdAt).toLocaleDateString() : "-"}
@@ -159,10 +180,10 @@ const CategoryList: React.FC = () => {
         const rawDate = date || record.createdAt;
         const formatted = rawDate
           ? new Date(rawDate).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
           : "-";
         return (
           <div className="flex items-center gap-1.5 text-xs text-gray-500">

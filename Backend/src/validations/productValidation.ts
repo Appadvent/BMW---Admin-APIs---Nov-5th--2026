@@ -154,3 +154,31 @@ export const validateUpdateProduct = (req: Request, res: Response, next: NextFun
   }
   next();
 };
+
+export const bulkProductRowSchema = Joi.object({
+  id: Joi.number().integer().positive().optional().allow(null),
+  title: Joi.string().trim().min(1).required().messages({
+    "string.empty": "title is required",
+    "any.required": "title is required",
+  }),
+  description: Joi.string().trim().min(1).required().messages({
+    "string.empty": "description is required",
+    "any.required": "description is required",
+  }),
+  categoryId: Joi.number().integer().positive().optional().allow(null),
+  subcategoryId: Joi.number().integer().positive().optional().allow(null),
+  make: Joi.string().trim().optional().allow(null, ""),
+  model: Joi.string().trim().optional().allow(null, ""),
+  yearRange: Joi.string().trim().optional().allow(null, ""),
+  oemNumber: Joi.string().trim().optional().allow(null, ""),
+  position: Joi.string().trim().optional().allow(null, ""),
+  condition: Joi.string().trim().optional().allow(null, ""),
+  finish: Joi.string().trim().optional().allow(null, ""),
+  price: Joi.number().min(0).optional().allow(null).messages({
+    "number.base": "price must be a valid number",
+    "number.min": "price cannot be negative",
+  }),
+  tag: Joi.string().trim().optional().allow(null, ""),
+  image: Joi.string().trim().optional().allow(null, ""),
+  brochure: Joi.string().trim().optional().allow(null, ""),
+});

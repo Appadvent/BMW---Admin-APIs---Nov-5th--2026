@@ -1,6 +1,7 @@
 import express from "express";
 import { ProductController } from "../controller/index";
 import { validateCreateProduct, validateUpdateProduct } from "../validations/productValidation";
+import upload from "../middlewares/upload.middleware";
 
 const router = express.Router();
 
@@ -114,6 +115,37 @@ router.get(
     #swagger.responses[500] = {
         description: 'Internal server error'
     }
+  */
+);
+
+// DOWNLOAD SAMPLE EXCEL / CSV TEMPLATE FOR BULK UPLOAD
+router.get(
+  "/bulk-sample",
+  ProductController.downloadBulkSample
+  /*
+    #swagger.tags = ['Product']
+    #swagger.summary = 'Download sample Excel or CSV template for bulk product upload'
+  */
+);
+
+// EXPORT ALL PRODUCTS TO EXCEL / CSV
+router.get(
+  "/export",
+  ProductController.exportProducts
+  /*
+    #swagger.tags = ['Product']
+    #swagger.summary = 'Export all products to Excel or CSV for bulk review and re-upload'
+  */
+);
+
+// BULK UPLOAD / UPSERT PRODUCTS FROM EXCEL OR CSV
+router.post(
+  "/bulk-upload",
+  upload.single("file"),
+  ProductController.bulkUploadProducts
+  /*
+    #swagger.tags = ['Product']
+    #swagger.summary = 'Bulk create/update products from Excel (.xlsx/.xls) or CSV (.csv)'
   */
 );
 

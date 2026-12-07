@@ -4,6 +4,82 @@ import { CategoryDao } from "../dao/category.dao";
 import { SubcategoryDao } from "../dao/subcategory.dao";
 import { RESPONSE_MESSAGES } from "../constants/response";
 import { deleteFileFromMinIO } from "../utils/minioStorage";
+import { bulkProductRowSchema } from "../validations/productValidation";
+import {
+  BULK_PRODUCT_HEADERS,
+  BulkProductColumn,
+  buildWorkbookBuffer,
+  isValidOptionalUrl,
+  parseSpecificationsCell,
+  parseSpreadsheetBuffer,
+  serializeSpecifications,
+  SpecItem,
+} from "../utils/productBulk.helper";
+
+function toOptionalTrimmedString(val: unknown): string | null {
+  if (val === undefined || val === null) return null;
+  const s = String(val).trim();
+  return s ? s : null;
+}
+
+function parseOptionalPositiveInt(val: unknown, fieldName: string): {
+  provided: boolean;
+  value: number | null;
+  error?: string;
+} {
+  if (val === undefined || val === null) {
+    return { provided: false, value: null };
+  }
+  const str = String(val).trim();
+  if (!str) {
+    return { provided: false, value: null };
+  }
+  const num = Number(str);
+  if (!Number.isInteger(num) || num <= 0) {
+    return { provided: true, value: null, error: `${fieldName} must be a valid positive integer` };
+  }
+  return { provided: true, value: num };
+}
+
+function parseOptionalPrice(val: unknown): {
+  provided: boolean;
+  value: number | null;
+  error?: string;
+} {
+  if (val === undefined || val === null) {
+    return { provided: false, value: null };
+  }
+  if (typeof val === "number") {
+    if (Number.isNaN(val) || val < 0) {
+      return { provided: true, value: null, error: "price must be a valid non-negative number" };
+    }
+    return { provided: true, value: val };
+  }
+  const cleaned = String(val).replace(/[$€,\s]/g, "").trim();
+  if (!cleaned) {
+    return { provided: false, value: null };
+  }
+  const num = Number(cleaned);
+  if (Number.isNaN(num) || num < 0) {
+    return { provided: true, value: null, error: "price must be a valid non-negative number" };
+  }
+  return { provided: true, value: num };
+}
+
+function specsAreEqual(existingSpecs: SpecItem[], incomingSpecs: SpecItem[]): boolean {
+  const cleanExisting = existingSpecs.filter((s) => s.name.trim() && s.value.trim());
+  const cleanIncoming = incomingSpecs.filter((s) => s.name.trim() && s.value.trim());
+  if (cleanExisting.length !== cleanIncoming.length) return false;
+  for (let i = 0; i < cleanExisting.length; i++) {
+    if (
+      cleanExisting[i].name.trim() !== cleanIncoming[i].name.trim() ||
+      cleanExisting[i].value.trim() !== cleanIncoming[i].value.trim()
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
 
 export const ProductController = {
   createProduct: async (req: Request, res: Response): Promise<void> => {
@@ -367,6 +443,510 @@ export const ProductController = {
     } catch (error: any) {
       console.error("Delete Product Error:", error);
       res.status(500).json(RESPONSE_MESSAGES.ERROR.INTERNAL_SERVER_ERROR);
+    }
+  },
+
+  downloadBulkSample: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const rawFormat = String(req.query.format || "xlsx").toLowerCase();
+      const format: "xlsx" | "csv" = rawFormat === "csv" ? "csv" : "xlsx";
+
+      const { categories } = await ProductDao.getBulkReferenceLookup();
+      const firstCatId = categories[0]?.id ?? "";
+
+      const sampleRows: Array<Record<string, unknown>> = [
+        {
+          id: "",
+          title: "BMW G20 M-Sport Front Bumper Assembly [OEM 51118069362]",
+          description:
+            "Complete front bumper assembly for BMW 3 Series G20 with PDC sensor mounts and kidney grille provisions.",
+          categoryId: firstCatId,
+          make: "BMW",
+          model: "3 Series (G20)",
+          yearRange: "2019-2023",
+          oemNumber: "51118069362",
+          position: "Front",
+          condition: "Complete Assembly",
+          finish: "Primed",
+          price: 450,
+          tag: "Featured",
+          image: "https://minioapi.appadvent.in/i-mag/products/sample-bumper.jpg",
+          specifications:
+            "Brand / Make: BMW | Vehicle Model: 3 Series G20 | Material: OEM Polypropylene (PP)",
+        },
+        {
+          id: "",
+          title: "Toyota Camry (2018-2020) LED Headlight [OEM 81150-06E60]",
+          description:
+            "Full LED headlight assembly for Toyota Camry with integrated DRL and AFS support.",
+          categoryId: firstCatId,
+          make: "TOYOTA",
+          model: "Camry",
+          yearRange: "2018-2020",
+          oemNumber: "81150-06E60 / 81110-06E60",
+          position: "Front Left / Right",
+          condition: "OEM Full Assembly",
+          finish: "",
+          price: "",
+          tag: "Full LED",
+          image: "https://minioapi.appadvent.in/i-mag/products/sample-headlight.jpg",
+          specifications: "Lighting Technology: Full LED + AFS | QTY / BOX: 4",
+        },
+      ];
+
+      const buffer = buildWorkbookBuffer(sampleRows, format, categories);
+      const ext = format === "csv" ? "csv" : "xlsx";
+      const contentType =
+        format === "csv"
+          ? "text/csv; charset=utf-8"
+          : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+      res.setHeader("Content-Disposition", `attachment; filename="products-bulk-sample.${ext}"`);
+      res.setHeader("Content-Type", contentType);
+      res.status(200).send(buffer);
+    } catch (error: any) {
+      console.error("Download Bulk Sample Error:", error);
+      res.status(500).json({
+        success: false,
+        message: error.message || "Failed to generate sample template",
+      });
+    }
+  },
+
+  exportProducts: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const rawFormat = String(req.query.format || "xlsx").toLowerCase();
+      const format: "xlsx" | "csv" = rawFormat === "csv" ? "csv" : "xlsx";
+      const search = req.query.search as string | undefined;
+      const make = req.query.make as string | undefined;
+      const categoryParam = req.query.categoryId;
+      const categoryId =
+        categoryParam !== undefined && categoryParam !== "" && !isNaN(Number(categoryParam))
+          ? Number(categoryParam)
+          : undefined;
+
+      const [{ categories }, products] = await Promise.all([
+        ProductDao.getBulkReferenceLookup(),
+        ProductDao.getAllProductsForExport({ search, categoryId, make }),
+      ]);
+
+      const exportRows = products.map((p: any) => ({
+        id: p.id,
+        title: p.title ?? "",
+        description: p.description ?? "",
+        categoryId: p.categoryId ?? "",
+        make: p.make ?? "",
+        model: p.model ?? "",
+        yearRange: p.yearRange ?? "",
+        oemNumber: p.oemNumber ?? "",
+        position: p.position ?? "",
+        condition: p.condition ?? "",
+        finish: p.finish ?? "",
+        price: p.price ?? "",
+        tag: p.tag ?? "",
+        image: p.image ?? "",
+        specifications: serializeSpecifications(p.specifications),
+      }));
+
+      const buffer = buildWorkbookBuffer(exportRows, format, categories);
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const ext = format === "csv" ? "csv" : "xlsx";
+      const contentType =
+        format === "csv"
+          ? "text/csv; charset=utf-8"
+          : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="products-export-${dateStamp}.${ext}"`
+      );
+      res.setHeader("Content-Type", contentType);
+      res.status(200).send(buffer);
+    } catch (error: any) {
+      console.error("Export Products Error:", error);
+      res.status(500).json({
+        success: false,
+        message: error.message || "Failed to export products",
+      });
+    }
+  },
+
+  bulkUploadProducts: async (req: Request, res: Response): Promise<void> => {
+    try {
+      if (!req.file) {
+        res.status(400).json({
+          success: false,
+          message: "Please upload an Excel (.xlsx, .xls) or CSV (.csv) file.",
+        });
+        return;
+      }
+
+      const ext = req.file.originalname.split(".").pop()?.toLowerCase() || "";
+      if (!["xlsx", "xls", "csv"].includes(ext)) {
+        res.status(400).json({
+          success: false,
+          message: "Unsupported file type. Please upload a .xlsx, .xls, or .csv file.",
+        });
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = parseSpreadsheetBuffer(req.file.buffer);
+      } catch (parseErr: any) {
+        res.status(400).json({
+          success: false,
+          message: parseErr.message || "Failed to parse spreadsheet file.",
+        });
+        return;
+      }
+
+      const { presentColumns, rows } = parsed;
+      if (rows.length === 0) {
+        res.status(400).json({
+          success: false,
+          message: "No product data rows found in the uploaded file.",
+        });
+        return;
+      }
+
+      const [{ categories, subcategories }, existingProducts] = await Promise.all([
+        ProductDao.getBulkReferenceLookup(),
+        ProductDao.getBulkExistingProductsSnapshot(),
+      ]);
+
+      const validCategoryIds = new Set(categories.map((c) => c.id));
+      const subcategoryMap = new Map(subcategories.map((s) => [s.id, s]));
+
+      const byId = new Map<number, (typeof existingProducts)[number]>();
+      const byTitleLower = new Map<string, (typeof existingProducts)[number]>();
+      for (const prod of existingProducts) {
+        byId.set(prod.id, prod);
+        byTitleLower.set(prod.title.trim().toLowerCase(), prod);
+      }
+
+      let created = 0;
+      let updated = 0;
+      let unchanged = 0;
+      const errors: Array<{ row: number; title: string; error: string }> = [];
+
+      for (const { rowNumber, values } of rows) {
+        const rawTitle = toOptionalTrimmedString(values.title) || "";
+        try {
+          const parsedId = parseOptionalPositiveInt(values.id, "id");
+          if (parsedId.error) {
+            errors.push({ row: rowNumber, title: rawTitle, error: parsedId.error });
+            continue;
+          }
+
+          const parsedCat = parseOptionalPositiveInt(values.categoryId, "categoryId");
+          if (parsedCat.error) {
+            errors.push({ row: rowNumber, title: rawTitle, error: parsedCat.error });
+            continue;
+          }
+
+          const parsedSubcat = parseOptionalPositiveInt(values.subcategoryId, "subcategoryId");
+          if (parsedSubcat.error) {
+            errors.push({ row: rowNumber, title: rawTitle, error: parsedSubcat.error });
+            continue;
+          }
+
+          const parsedPrice = parseOptionalPrice(values.price);
+          if (parsedPrice.error) {
+            errors.push({ row: rowNumber, title: rawTitle, error: parsedPrice.error });
+            continue;
+          }
+
+          let resolvedCategoryId = parsedCat.value;
+          const resolvedSubcategoryId = parsedSubcat.value;
+
+          if (resolvedSubcategoryId !== null) {
+            const sub = subcategoryMap.get(resolvedSubcategoryId);
+            if (!sub) {
+              errors.push({
+                row: rowNumber,
+                title: rawTitle,
+                error: `Subcategory ID ${resolvedSubcategoryId} does not exist.`,
+              });
+              continue;
+            }
+            if (resolvedCategoryId !== null && sub.categoryId !== resolvedCategoryId) {
+              errors.push({
+                row: rowNumber,
+                title: rawTitle,
+                error: `Subcategory ID ${resolvedSubcategoryId} does not belong to Category ID ${resolvedCategoryId}.`,
+              });
+              continue;
+            }
+            if (resolvedCategoryId === null) {
+              resolvedCategoryId = sub.categoryId;
+            }
+          }
+
+          if (resolvedCategoryId !== null && !validCategoryIds.has(resolvedCategoryId)) {
+            errors.push({
+              row: rowNumber,
+              title: rawTitle,
+              error: `Category ID ${resolvedCategoryId} does not exist. Copy a valid ID from Category List.`,
+            });
+            continue;
+          }
+
+          const imageUrl = toOptionalTrimmedString(values.image);
+          if (imageUrl && !isValidOptionalUrl(imageUrl)) {
+            errors.push({
+              row: rowNumber,
+              title: rawTitle,
+              error: "image must be a valid URL (http/https) or root path (/).",
+            });
+            continue;
+          }
+
+          const brochureUrl = toOptionalTrimmedString(values.brochure);
+          if (brochureUrl && !isValidOptionalUrl(brochureUrl)) {
+            errors.push({
+              row: rowNumber,
+              title: rawTitle,
+              error: "brochure must be a valid URL (http/https) or root path (/).",
+            });
+            continue;
+          }
+
+          const specResult = parseSpecificationsCell(values.specifications);
+          if (specResult.error) {
+            errors.push({ row: rowNumber, title: rawTitle, error: specResult.error });
+            continue;
+          }
+
+          const candidatePayload = {
+            id: parsedId.value,
+            title: rawTitle,
+            description: toOptionalTrimmedString(values.description) || "",
+            categoryId: resolvedCategoryId,
+            subcategoryId: resolvedSubcategoryId,
+            make: toOptionalTrimmedString(values.make),
+            model: toOptionalTrimmedString(values.model),
+            yearRange: toOptionalTrimmedString(values.yearRange),
+            oemNumber: toOptionalTrimmedString(values.oemNumber),
+            position: toOptionalTrimmedString(values.position),
+            condition: toOptionalTrimmedString(values.condition),
+            finish: toOptionalTrimmedString(values.finish),
+            price: parsedPrice.value,
+            tag: toOptionalTrimmedString(values.tag),
+            image: imageUrl,
+            brochure: brochureUrl,
+          };
+
+          const { error: validationError } = bulkProductRowSchema.validate(candidatePayload, {
+            abortEarly: true,
+          });
+          if (validationError) {
+            errors.push({
+              row: rowNumber,
+              title: rawTitle,
+              error: validationError.details[0].message,
+            });
+            continue;
+          }
+
+          // Match existing product by ID first, otherwise by title (case-insensitive)
+          let existing: (typeof existingProducts)[number] | undefined;
+          if (parsedId.value !== null) {
+            existing = byId.get(parsedId.value);
+            if (!existing) {
+              errors.push({
+                row: rowNumber,
+                title: rawTitle,
+                error: `Product ID ${parsedId.value} does not exist.`,
+              });
+              continue;
+            }
+            const conflictByTitle = byTitleLower.get(candidatePayload.title.toLowerCase());
+            if (conflictByTitle && conflictByTitle.id !== existing.id) {
+              errors.push({
+                row: rowNumber,
+                title: rawTitle,
+                error: `Title "${candidatePayload.title}" already belongs to Product ID ${conflictByTitle.id}.`,
+              });
+              continue;
+            }
+          } else {
+            existing = byTitleLower.get(candidatePayload.title.toLowerCase());
+          }
+
+          if (existing) {
+            const updateData: Record<string, any> = {};
+            let hasChanges = false;
+
+            const hasCol = (col: BulkProductColumn) => presentColumns.has(col);
+
+            if (candidatePayload.title !== existing.title.trim()) {
+              updateData.title = candidatePayload.title;
+              hasChanges = true;
+            }
+            if (candidatePayload.description !== existing.description.trim()) {
+              updateData.description = candidatePayload.description;
+              hasChanges = true;
+            }
+
+            const optionalStringFields: Array<
+              "make" | "model" | "yearRange" | "oemNumber" | "position" | "condition" | "finish" | "tag"
+            > = ["make", "model", "yearRange", "oemNumber", "position", "condition", "finish", "tag"];
+
+            for (const field of optionalStringFields) {
+              if (!hasCol(field)) continue;
+              const incomingVal = candidatePayload[field];
+              const existingVal = toOptionalTrimmedString(existing[field]);
+              if (incomingVal !== existingVal) {
+                updateData[field] = incomingVal;
+                hasChanges = true;
+              }
+            }
+
+            // Data-loss protection: preserve existing media URLs if cell is blank
+            if (hasCol("image") && candidatePayload.image !== null) {
+              if (candidatePayload.image !== (existing.image ?? null)) {
+                updateData.image = candidatePayload.image;
+                hasChanges = true;
+              }
+            }
+            if (hasCol("brochure") && candidatePayload.brochure !== null) {
+              if (candidatePayload.brochure !== (existing.brochure ?? null)) {
+                updateData.brochure = candidatePayload.brochure;
+                hasChanges = true;
+              }
+            }
+
+            if (hasCol("price")) {
+              const existingPrice = existing.price ?? null;
+              if (candidatePayload.price !== existingPrice) {
+                updateData.price = candidatePayload.price;
+                hasChanges = true;
+              }
+            }
+
+            if (hasCol("categoryId") || (hasCol("subcategoryId") && resolvedCategoryId !== null)) {
+              const nextCatId = hasCol("categoryId")
+                ? resolvedCategoryId
+                : resolvedCategoryId ?? existing.categoryId;
+              if ((nextCatId ?? null) !== (existing.categoryId ?? null)) {
+                updateData.categoryId = nextCatId ?? null;
+                hasChanges = true;
+              }
+            }
+
+            if (hasCol("subcategoryId")) {
+              if ((resolvedSubcategoryId ?? null) !== (existing.subcategoryId ?? null)) {
+                updateData.subcategoryId = resolvedSubcategoryId ?? null;
+                hasChanges = true;
+              }
+            }
+
+            // Preserve existing specifications unless non-empty or explicit "[]"
+            if (hasCol("specifications") && specResult.provided) {
+              const existingSpecs = existing.specifications || [];
+              if (!specsAreEqual(existingSpecs, specResult.specs)) {
+                updateData.specifications = specResult.specs;
+                hasChanges = true;
+              }
+            }
+
+            if (!hasChanges) {
+              unchanged++;
+              continue;
+            }
+
+            const oldTitleLower = existing.title.trim().toLowerCase();
+            await ProductDao.bulkUpdateProduct(existing.id, updateData);
+
+            // Sync in-memory snapshot so repeated rows in the same file stay consistent
+            if (oldTitleLower !== candidatePayload.title.toLowerCase()) {
+              byTitleLower.delete(oldTitleLower);
+            }
+            const refreshedExisting = {
+              ...existing,
+              ...updateData,
+              specifications:
+                updateData.specifications !== undefined
+                  ? updateData.specifications
+                  : existing.specifications,
+            };
+            byId.set(existing.id, refreshedExisting);
+            byTitleLower.set(refreshedExisting.title.trim().toLowerCase(), refreshedExisting);
+
+            updated++;
+          } else {
+            const createdProduct = await ProductDao.createProduct({
+              title: candidatePayload.title,
+              description: candidatePayload.description,
+              image: candidatePayload.image,
+              brochure: candidatePayload.brochure,
+              tag: candidatePayload.tag,
+              oemNumber: candidatePayload.oemNumber,
+              make: candidatePayload.make,
+              model: candidatePayload.model,
+              yearRange: candidatePayload.yearRange,
+              position: candidatePayload.position,
+              condition: candidatePayload.condition,
+              price: candidatePayload.price,
+              finish: candidatePayload.finish,
+              categoryId: resolvedCategoryId,
+              subcategoryId: resolvedSubcategoryId,
+              specifications: specResult.specs.length > 0 ? specResult.specs : undefined,
+            });
+
+            const snapshotEntry = {
+              id: createdProduct.id,
+              title: createdProduct.title,
+              description: createdProduct.description,
+              image: createdProduct.image ?? null,
+              brochure: createdProduct.brochure ?? null,
+              tag: createdProduct.tag ?? null,
+              oemNumber: createdProduct.oemNumber ?? null,
+              make: createdProduct.make ?? null,
+              model: createdProduct.model ?? null,
+              yearRange: createdProduct.yearRange ?? null,
+              position: createdProduct.position ?? null,
+              condition: createdProduct.condition ?? null,
+              price: createdProduct.price ?? null,
+              finish: createdProduct.finish ?? null,
+              categoryId: createdProduct.categoryId ?? null,
+              subcategoryId: createdProduct.subcategoryId ?? null,
+              specifications: specResult.specs,
+            };
+            byId.set(createdProduct.id, snapshotEntry);
+            byTitleLower.set(createdProduct.title.trim().toLowerCase(), snapshotEntry);
+
+            created++;
+          }
+        } catch (rowErr: any) {
+          errors.push({
+            row: rowNumber,
+            title: rawTitle,
+            error: rowErr?.message || "Unexpected error while saving row",
+          });
+        }
+      }
+
+      res.status(200).json({
+        success: true,
+        message: `Bulk upload complete: ${created} created, ${updated} updated, ${unchanged} unchanged, ${errors.length} failed.`,
+        data: {
+          totalRows: rows.length,
+          created,
+          updated,
+          unchanged,
+          failed: errors.length,
+          errors,
+          columns: [...BULK_PRODUCT_HEADERS],
+        },
+      });
+    } catch (error: any) {
+      console.error("Bulk Upload Products Error:", error);
+      res.status(500).json({
+        success: false,
+        message: error.message || "Bulk upload failed",
+      });
     }
   },
 };

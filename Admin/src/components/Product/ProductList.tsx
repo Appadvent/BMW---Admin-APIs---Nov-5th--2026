@@ -12,6 +12,7 @@ import {
   Tag,
   Typography,
   Empty,
+  Dropdown,
 } from "antd";
 import {
   Edit2,
@@ -23,12 +24,16 @@ import {
   Layers,
   Calendar,
   FolderTree,
+  Download,
+  UploadCloud,
+  FileSpreadsheet,
 } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../store/store";
 import { useNavigate } from "react-router-dom";
 import { fetchProducts } from "../../store/slices/productSlice";
 import { productService } from "../../services/api";
+import { BulkUploadModal } from "./BulkUploadModal";
 
 const { Text } = Typography;
 
@@ -40,6 +45,57 @@ const ProductList: React.FC = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [searchText, setSearchText] = useState("");
+  const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [downloadingSample, setDownloadingSample] = useState(false);
+  const [exportingProducts, setExportingProducts] = useState(false);
+
+  const triggerBlobDownload = (blob: Blob, filename: string) => {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadSample = async (format: "xlsx" | "csv") => {
+    setDownloadingSample(true);
+    try {
+      const blob = await productService.downloadBulkSample(format);
+      triggerBlobDownload(blob, `products-bulk-sample.${format}`);
+      message.success(`Sample ${format.toUpperCase()} downloaded`);
+    } catch {
+      message.error("Failed to download sample file");
+    } finally {
+      setDownloadingSample(false);
+    }
+  };
+
+  const handleExportProducts = async (format: "xlsx" | "csv") => {
+    setExportingProducts(true);
+    try {
+      const blob = await productService.exportProducts(format);
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      triggerBlobDownload(blob, `products-export-${dateStamp}.${format}`);
+      message.success(`Products exported as ${format.toUpperCase()}`);
+    } catch {
+      message.error("Failed to export products");
+    } finally {
+      setExportingProducts(false);
+    }
+  };
+
+  const refreshProducts = () => {
+    dispatch(
+      fetchProducts({
+        page,
+        limit,
+        search: searchText.trim() || undefined,
+      }) as any
+    );
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -288,6 +344,76 @@ const ProductList: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: "xlsx",
+                    label: "Sample Excel (.xlsx)",
+                    icon: <FileSpreadsheet size={14} />,
+                    onClick: () => handleDownloadSample("xlsx"),
+                  },
+                  {
+                    key: "csv",
+                    label: "Sample CSV (.csv)",
+                    icon: <FileSpreadsheet size={14} />,
+                    onClick: () => handleDownloadSample("csv"),
+                  },
+                ],
+              }}
+            >
+              <Button
+                type="default"
+                size="large"
+                loading={downloadingSample}
+                className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:border-white/40 flex items-center gap-2 rounded-lg h-11 px-4 font-medium"
+                icon={<Download size={17} />}
+              >
+                Download Sample
+              </Button>
+            </Dropdown>
+
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: "xlsx",
+                    label: "Export All as Excel (.xlsx)",
+                    icon: <FileSpreadsheet size={14} />,
+                    onClick: () => handleExportProducts("xlsx"),
+                  },
+                  {
+                    key: "csv",
+                    label: "Export All as CSV (.csv)",
+                    icon: <FileSpreadsheet size={14} />,
+                    onClick: () => handleExportProducts("csv"),
+                  },
+                ],
+              }}
+            >
+              <Button
+                type="default"
+                size="large"
+                loading={exportingProducts}
+                className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:border-white/40 flex items-center gap-2 rounded-lg h-11 px-4 font-medium"
+                icon={<Download size={17} />}
+              >
+                Download Products
+              </Button>
+            </Dropdown>
+
+            <Tooltip title="Bulk create or update products via Excel/CSV">
+              <Button
+                type="default"
+                size="large"
+                className="bg-emerald-500/20 text-emerald-200 border-emerald-400/40 hover:bg-emerald-500/30 hover:border-emerald-300 flex items-center gap-2 rounded-lg h-11 px-4 font-medium"
+                icon={<UploadCloud size={17} />}
+                onClick={() => setBulkModalOpen(true)}
+              >
+                Bulk Upload
+              </Button>
+            </Tooltip>
+
             <Tooltip title="Manage all product categories">
               <Button
                 type="default"
@@ -405,6 +531,13 @@ const ProductList: React.FC = () => {
           />
         </div>
       </Card>
+
+      <BulkUploadModal
+        open={bulkModalOpen}
+        onClose={() => setBulkModalOpen(false)}
+        onSuccess={refreshProducts}
+        onDownloadSample={handleDownloadSample}
+      />
     </div>
   );
 };

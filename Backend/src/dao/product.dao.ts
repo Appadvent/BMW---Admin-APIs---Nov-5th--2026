@@ -309,4 +309,125 @@ export const ProductDao = {
       return null;
     }
   },
+
+  getAllProductsForExport: async (filters?: {
+    search?: string;
+    categoryId?: number;
+    make?: string;
+  }) => {
+    const where: any = {};
+
+    if (filters?.search && filters.search.trim()) {
+      const q = filters.search.trim();
+      where.OR = [
+        { title: { contains: q, mode: "insensitive" as const } },
+        { description: { contains: q, mode: "insensitive" as const } },
+        { oemNumber: { contains: q, mode: "insensitive" as const } },
+        { model: { contains: q, mode: "insensitive" as const } },
+        { make: { contains: q, mode: "insensitive" as const } },
+      ];
+    }
+
+    if (filters?.categoryId) {
+      where.categoryId = Number(filters.categoryId);
+    }
+
+    if (filters?.make && filters.make.trim()) {
+      where.make = { contains: filters.make.trim(), mode: "insensitive" as const };
+    }
+
+    return await prisma.product.findMany({
+      where: Object.keys(where).length ? where : undefined,
+      orderBy: { id: "asc" },
+      include: {
+        category: { select: { id: true, name: true } },
+        specifications: { orderBy: { order: "asc" } },
+      },
+    });
+  },
+
+  getBulkReferenceLookup: async () => {
+    const [categories, subcategories] = await Promise.all([
+      prisma.category.findMany({
+        select: { id: true, name: true },
+        orderBy: { id: "asc" },
+      }),
+      prisma.subcategory.findMany({
+        select: { id: true, name: true, categoryId: true },
+        orderBy: { id: "asc" },
+      }),
+    ]);
+    return { categories, subcategories };
+  },
+
+  getBulkExistingProductsSnapshot: async () => {
+    return await prisma.product.findMany({
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        image: true,
+        brochure: true,
+        tag: true,
+        oemNumber: true,
+        make: true,
+        model: true,
+        yearRange: true,
+        position: true,
+        condition: true,
+        price: true,
+        finish: true,
+        categoryId: true,
+        subcategoryId: true,
+        specifications: {
+          select: { name: true, value: true, order: true },
+          orderBy: { order: "asc" },
+        },
+      },
+    });
+  },
+
+  bulkUpdateProduct: async (
+    id: number,
+    data: {
+      title?: string;
+      description?: string;
+      image?: string | null;
+      brochure?: string | null;
+      tag?: string | null;
+      oemNumber?: string | null;
+      make?: string | null;
+      model?: string | null;
+      yearRange?: string | null;
+      position?: string | null;
+      condition?: string | null;
+      price?: number | null;
+      finish?: string | null;
+      categoryId?: number | null;
+      subcategoryId?: number | null;
+      specifications?: Array<{ name: string; value: string; order?: number }>;
+    }
+  ) => {
+    const { specifications, ...productData } = data;
+    return await prisma.$transaction(async (tx: any) => {
+      if (specifications !== undefined && Array.isArray(specifications)) {
+        await tx.specification.deleteMany({ where: { productId: id } });
+        if (specifications.length > 0) {
+          await tx.specification.createMany({
+            data: specifications.map((s, idx) => ({
+              productId: id,
+              name: s.name.trim(),
+              value: s.value.trim(),
+              order: typeof s.order === "number" ? s.order : idx,
+            })),
+          });
+        }
+      }
+
+      return await tx.product.update({
+        where: { id },
+        data: productData,
+      });
+    });
+  },
 };
