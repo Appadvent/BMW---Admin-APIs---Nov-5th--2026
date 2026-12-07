@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React from "react";
+import { useLanguage } from "../utils/LanguageContext";
 
 export interface ProductItem {
   id?: string | number;
@@ -43,7 +44,8 @@ export default function ProductCard({
   className = "",
   onInquire,
 }: ProductCardProps) {
-  const title = prod?.title || prod?.name || "Automotive Replacement Part";
+  const { t } = useLanguage();
+  const title = prod?.title || prod?.name || t.productCard.titleFallback;
 
   const brand =
     prod?.badge ||
@@ -71,7 +73,7 @@ export default function ProductCard({
     (prod?.specifications?.find((s: any) =>
       s.name?.toLowerCase().includes("oem") || s.name?.toLowerCase().includes("number")
     )?.value) ||
-    "OEM: sample data";
+    t.productCard.oemFallback;
 
   const finish =
     prod?.finish ||
@@ -79,7 +81,7 @@ export default function ProductCard({
     (prod?.specifications?.find((s: any) =>
       s.name?.toLowerCase().includes("finish") || s.name?.toLowerCase().includes("condition")
     )?.value) ||
-    "To be painted";
+    t.productCard.finishFallback;
 
   const productId = prod?.id || prod?._id || `ref-${idx + 1}`;
   const queryPart = encodeURIComponent(title);
@@ -93,7 +95,7 @@ export default function ProductCard({
         <Link
           href={`/products/${productId}`}
           className="block w-full h-full cursor-pointer focus:outline-none"
-          title={`View specifications for ${title}`}
+          title={`${t.productCard.viewSpecsFor} ${title}`}
         >
           <img
             src={imageSrc}
@@ -124,19 +126,19 @@ export default function ProductCard({
 
           <div className="space-y-2.5 border-t border-slate-100 pt-3 text-[12px] text-[#11161f] mb-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#686B70] shrink-0">Vehicle</span>
+              <span className="text-[#686B70] shrink-0">{t.productCard.vehicle}</span>
               <span className="font-semibold text-[#11161f] truncate max-w-[130px] sm:max-w-[170px] text-right">
                 {vehicle}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#686B70] shrink-0">Number</span>
+              <span className="text-[#686B70] shrink-0">{t.productCard.number}</span>
               <span className="font-mono text-[#11161f] truncate max-w-[130px] sm:max-w-[170px] text-right">
                 {oemNumber}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#686B70] shrink-0">Finish</span>
+              <span className="text-[#686B70] shrink-0">{t.productCard.finish}</span>
               <span className="font-semibold text-[#11161f] truncate max-w-[130px] sm:max-w-[170px] text-right">
                 {finish}
               </span>
@@ -155,7 +157,7 @@ export default function ProductCard({
           }}
           className="w-full bg-[#33FDFF] hover:bg-[#00c8d1] text-[#111214] text-[15px] font-bold py-3 px-3 rounded text-center transition-colors shadow-sm block cursor-pointer"
         >
-          Inquire about the part
+          {t.productCard.inquireButton}
         </button>
       </div>
     </div>

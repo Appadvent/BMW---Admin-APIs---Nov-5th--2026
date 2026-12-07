@@ -8,12 +8,14 @@ import { useGSAP } from "@gsap/react";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { fetchAllBlogs } from "../redux/Slice/BlogSlice";
 import AnimatedText from "./AnimatedText";
+import { useLanguage } from "../utils/LanguageContext";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 export default function NewsMediaPage() {
+  const { t } = useLanguage();
   const dispatch = useAppDispatch();
   const [searchQuery, setSearchQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,20 +56,20 @@ export default function NewsMediaPage() {
             .replace(/\//g, ".")
         : "14.05.2025";
 
-      const categoryName = blog.category?.name || "KNOWLEDGE BASE";
+      const categoryName = blog.category?.name || t.news.knowledgeBaseFallback;
       const cleanDesc = blog.description
         ? blog.description.replace(/<[^>]*>/g, "").trim()
-        : "Learn about the data worth checking before sending a part inquiry.";
+        : t.news.descFallback;
 
       return {
         id: blog.id,
         badge: `${categoryName} • ${formattedDate}`,
-        title: blog.title || "Automotive Guide",
+        title: blog.title || t.news.titleFallback,
         desc: cleanDesc,
         image: blog.image || fallbackImages[idx % fallbackImages.length],
       };
     });
-  }, [blogs]);
+  }, [blogs, t.news]);
 
   const filteredGuides = useMemo(() => {
     if (!searchQuery.trim()) return allGuides;
@@ -109,16 +111,16 @@ export default function NewsMediaPage() {
         {/* Breadcrumb */}
         <div className="flex items-center gap-1.5 text-xs text-[#00E5EE] mb-4">
           <Link href="/" className="hover:underline">
-            Home
+            {t.news.home}
           </Link>
           <span className="text-[#00E5EE]/60">|</span>
-          <span className="text-[#00E5EE]">Blogs</span>
+          <span className="text-[#00E5EE]">{t.news.blogs}</span>
         </div>
 
         {/* Top Header Row: Title & Search Input */}
         <div className="gsap-blogs-header flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10 sm:mb-12">
           <AnimatedText
-            text="All blogs"
+            text={t.news.allBlogs}
             variant="typewriter-char"
             as="h1"
             start="top 85%"
@@ -137,7 +139,7 @@ export default function NewsMediaPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by blog name"
+              placeholder={t.news.searchPlaceholder}
               className="w-full bg-transparent border border-[#23354E] rounded-md pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#00E5EE] transition-colors"
             />
           </div>
@@ -196,7 +198,7 @@ export default function NewsMediaPage() {
                     href={"/news/" + blog.id}
                     className="inline-flex items-center gap-2 text-[14px] font-bold text-[#111214] hover:text-[#00c8d1] transition-colors mt-auto"
                   >
-                    <span>Read the article</span>
+                    <span>{t.news.readArticle}</span>
                     <ArrowRight size={13} className="text-slate-900" />
                   </Link>
                 </div>
@@ -208,7 +210,7 @@ export default function NewsMediaPage() {
         {/* Empty Search State */}
         {!blogsLoading && filteredGuides.length === 0 && (
           <div className="text-center py-20 text-slate-400">
-            <p className="text-lg">No blogs found.</p>
+            <p className="text-lg">{t.news.noBlogsFound}</p>
           </div>
         )}
       </div>

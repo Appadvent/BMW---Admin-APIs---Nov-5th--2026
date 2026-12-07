@@ -9,8 +9,10 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import AnimatedText from "@/components/AnimatedText";
 import CustomSelect from "@/components/CustomSelect";
+import { useLanguage } from "@/utils/LanguageContext";
 
 function SupportInquiryContent() {
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const searchParams = useSearchParams();
 
@@ -91,14 +93,14 @@ function SupportInquiryContent() {
   const validateField = (fieldName: string, value: string): string => {
     switch (fieldName) {
       case "name":
-        if (!value.trim()) return "First and last name is required";
+        if (!value.trim()) return t.inquiry.errors.nameRequired;
         return "";
       case "email":
-        if (!value.trim()) return "Email address is required";
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) return "Invalid email address";
+        if (!value.trim()) return t.inquiry.errors.emailRequired;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) return t.inquiry.errors.emailInvalid;
         return "";
       case "phone":
-        if (!value.trim()) return "Phone with area code is required";
+        if (!value.trim()) return t.inquiry.errors.phoneRequired;
         return "";
       default:
         return "";
@@ -311,7 +313,7 @@ function SupportInquiryContent() {
                 {/* E-MAIL */}
                 <div className="pb-5 border-b border-[#202d33]">
                   <span className="block text-[11px] font-medium tracking-[0.1em] text-[#6b7b83] uppercase mb-1">
-                    E-MAIL
+                    {t.contact.emailLabel}
                   </span>
                   <a
                     href="mailto:kontakt@motorium.pl"
@@ -324,7 +326,7 @@ function SupportInquiryContent() {
                 {/* PHONE */}
                 <div className="pb-5 border-b border-[#202d33]">
                   <span className="block text-[11px] font-medium tracking-[0.1em] text-[#6b7b83] uppercase mb-1">
-                    PHONE
+                    {t.contact.phoneLabel}
                   </span>
                   <a
                     href="tel:+48000000000"
@@ -337,10 +339,10 @@ function SupportInquiryContent() {
                 {/* WORKING HOURS */}
                 <div>
                   <span className="block text-[11px] font-medium tracking-[0.1em] text-[#6b7b83] uppercase mb-1">
-                    WORKING HOURS
+                    {t.contact.workingHoursLabel}
                   </span>
                   <p className="text-[15px] font-normal text-white">
-                    Mon.–Fri. · 9:00AM - 10:00PM
+                    {t.contact.workingHoursValue}
                   </p>
                 </div>
               </div>
@@ -357,7 +359,7 @@ function SupportInquiryContent() {
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
                   <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
                 </svg>
-                <span>WhatsApp</span>
+                <span>{t.contact.whatsapp}</span>
               </a>
             </div>
           </div>
@@ -369,7 +371,7 @@ function SupportInquiryContent() {
             {/* Header: Send inquiry / Please fill the form to send quote */}
             <div className="mb-8">
               <AnimatedText
-                text="Send inquiry"
+                text={t.inquiry.formTitle}
                 variant="typewriter-char"
                 as="h2"
                 start="top 85%"
@@ -378,14 +380,14 @@ function SupportInquiryContent() {
                 className="text-[22px] sm:text-[24px] font-medium text-white mb-1.5"
               />
               <p className="text-[13px] text-[#9CA2A2]">
-                Please fill the form to send quote.
+                {t.inquiry.formSubtitle}
               </p>
             </div>
 
             {contactSuccess && (
               <div className="mb-6 p-4 bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 flex items-center space-x-3 text-sm">
                 <CheckCircle size={20} className="shrink-0 text-emerald-400" />
-                <span>Your inquiry has been submitted successfully! We will prepare your quote within 24 hours.</span>
+                <span>{t.inquiry.successMessage}</span>
               </div>
             )}
 
@@ -394,7 +396,7 @@ function SupportInquiryContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    FIRST AND LAST NAME *
+                    {t.contact.nameLabel}
                   </label>
                   <input
                     type="text"
@@ -418,7 +420,7 @@ function SupportInquiryContent() {
 
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    EMAIL ADDRESS *
+                    {t.contact.emailInputLabel}
                   </label>
                   <input
                     type="email"
@@ -445,7 +447,7 @@ function SupportInquiryContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    PHONE WITH AREA CODE *
+                    {t.contact.phoneInputLabel}
                   </label>
                   <input
                     type="tel"
@@ -469,16 +471,16 @@ function SupportInquiryContent() {
 
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    COUNTRY
+                    {t.contact.countryLabel}
                   </label>
                   <CustomSelect
                     value={formData.country}
                     onChange={(val) => setFormData((prev) => ({ ...prev, country: val }))}
-                    placeholder="Select"
+                    placeholder={t.contact.selectPlaceholder}
                     options={[
-                      { value: "Germany", label: "Germany" },
-                      { value: "United Kingdom", label: "United Kingdom" },
-                      { value: "United States", label: "United States" },
+                      { value: "Germany", label: t.contact.countries.Germany },
+                      { value: "United Kingdom", label: t.contact.countries["United Kingdom"] },
+                      { value: "United States", label: t.contact.countries["United States"] },
                     ]}
                   />
                 </div>
@@ -488,12 +490,12 @@ function SupportInquiryContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    VEHICLE BRAND
+                    {t.contact.vehicleBrandLabel}
                   </label>
                   <CustomSelect
                     value={formData.vehicleBrand}
                     onChange={(val) => setFormData((prev) => ({ ...prev, vehicleBrand: val }))}
-                    placeholder="Select"
+                    placeholder={t.contact.selectPlaceholder}
                     options={[
                       { value: "BMW", label: "BMW" },
                       { value: "Mercedes-Benz", label: "MERCEDES-BENZ" },
@@ -507,7 +509,7 @@ function SupportInquiryContent() {
 
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    MODEL AND GENERATION
+                    {t.contact.modelGenLabel}
                   </label>
                   <input
                     type="text"
@@ -524,7 +526,7 @@ function SupportInquiryContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    VIN NUMBER
+                    {t.inquiry.vinLabel}
                   </label>
                   <input
                     type="text"
@@ -532,14 +534,14 @@ function SupportInquiryContent() {
                     value={formData.vinNumber}
                     onChange={handleChange}
                     maxLength={17}
-                    placeholder="17 characters"
+                    placeholder={t.inquiry.vinPlaceholder}
                     className="w-full px-4 py-3 bg-[#192429] text-white border border-[#253238] text-sm focus:outline-none focus:border-[#33FDFF] transition-colors placeholder-[#536269]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    OEM / OE NUMBER
+                    {t.inquiry.oemLabel}
                   </label>
                   <input
                     type="text"
@@ -556,21 +558,21 @@ function SupportInquiryContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    PRODUCT REFERENCE
+                    {t.inquiry.productRefLabel}
                   </label>
                   <input
                     type="text"
                     name="productReference"
                     value={formData.productReference}
                     onChange={handleChange}
-                    placeholder="e.g. MT-BMW-G20-001"
+                    placeholder={t.inquiry.productRefPlaceholder}
                     className="w-full px-4 py-3 bg-[#192429] text-white border border-[#253238] text-sm focus:outline-none focus:border-[#33FDFF] transition-colors placeholder-[#536269]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                    REQUIRED QUANTITY
+                    {t.inquiry.quantityLabel}
                   </label>
                   <input
                     type="number"
@@ -587,14 +589,14 @@ function SupportInquiryContent() {
               {/* Row 6: ADDITIONAL MESSAGE */}
               <div>
                 <label className="block text-[11px] font-bold tracking-[0.08em] text-[#8e9fa7] uppercase mb-2">
-                  ADDITIONAL MESSAGE
+                  {t.contact.messageLabel}
                 </label>
                 <textarea
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   rows={4}
-                  placeholder="Describe the part you are looking for and the vehicle specifications."
+                  placeholder={t.contact.messagePlaceholder}
                   className="w-full px-4 py-3 bg-[#192429] text-white border border-[#253238] text-sm focus:outline-none focus:border-[#33FDFF] transition-colors resize-none placeholder-[#536269]"
                 ></textarea>
               </div>
@@ -617,10 +619,10 @@ function SupportInquiryContent() {
                   </div>
                   <div className="text-left">
                     <p className="text-[13px] font-semibold text-white group-hover:text-[#33FDFF] transition-colors">
-                      {uploadedFile ? uploadedFile.name : "Add a photo or document"}
+                      {uploadedFile ? uploadedFile.name : t.inquiry.uploadTitle}
                     </p>
                     <p className="text-[11px] text-[#6b7b83]">
-                      Optional, max 10MB (PDF, JPG, PNG)
+                      {t.inquiry.uploadHint}
                     </p>
                   </div>
                 </label>
@@ -638,7 +640,7 @@ function SupportInquiryContent() {
                     className="mt-1 w-4 h-4 rounded-none bg-[#192429] border border-[#253238] accent-[#33FDFF] cursor-pointer"
                   />
                   <label htmlFor="consent" className="text-[12px] text-[#7a8a91] leading-relaxed cursor-pointer select-none">
-                    I consent to the processing of data for the purpose of handling the inquiry and accept the Privacy Policy.
+                    {t.inquiry.consentText}
                   </label>
                 </div>
                 {touched.consent && formErrors.consent && (
@@ -656,7 +658,7 @@ function SupportInquiryContent() {
                   disabled={contactLoading || !formData.consent}
                   className="bg-[#E52320] hover:bg-[#c91d1a] disabled:bg-[#4a1c1b] disabled:text-[#8a6b6b] text-white font-semibold text-[15px] py-3.5 px-8 rounded-none flex items-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed shadow-md"
                 >
-                  <span>{contactLoading ? "Sending..." : "Send inquiry"}</span>
+                  <span>{contactLoading ? t.inquiry.sending : t.inquiry.sendInquiry}</span>
                   <ArrowRight size={17} />
                 </button>
               </div>

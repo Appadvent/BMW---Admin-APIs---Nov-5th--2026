@@ -20,12 +20,14 @@ import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { fetchCategories } from "../redux/Slice/categorySlice";
 import { fetchProducts } from "../redux/Slice/productSlice";
 import { fetchAllBlogs } from "../redux/Slice/BlogSlice";
+import { useLanguage } from "../utils/LanguageContext";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 export default function HomePage() {
+  const { t } = useLanguage();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const mainRef = useRef<HTMLDivElement>(null);
@@ -111,6 +113,9 @@ export default function HomePage() {
   // GSAP SCROLLTRIGGER ANIMATIONS (Eutoriia & Black&Blink style)
   useGSAP(
     () => {
+      if (typeof window !== "undefined") {
+        gsap.registerPlugin(ScrollTrigger);
+      }
       // 1. Hero Content Entrance
       const heroContent = mainRef.current?.querySelector(".gsap-hero-content");
       if (heroContent) {
@@ -324,22 +329,26 @@ export default function HomePage() {
       const pillarsSection = mainRef.current?.querySelector("#pillars-section");
       const pillars = mainRef.current?.querySelectorAll(".gsap-pillar-item");
       if (pillarsSection && pillars && pillars.length > 0) {
-        gsap.fromTo(
-          pillars,
-          { opacity: 0, y: 25 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            stagger: 0.12,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: pillarsSection,
-              start: "top 90%",
-              once: true,
-            },
-          }
-        );
+        try {
+          gsap.fromTo(
+            Array.from(pillars),
+            { opacity: 0, y: 25 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.55,
+              stagger: 0.12,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: pillarsSection,
+                start: "top 90%",
+                once: true,
+              },
+            }
+          );
+        } catch {
+          // Ignore ScrollTrigger initialization race
+        }
       }
 
       // 9. Need Help Section Animation
@@ -374,7 +383,7 @@ export default function HomePage() {
     {
       name: "BMW",
       num: "01",
-      desc: "Precision body components for BMW series.",
+      desc: t.home.brandBmwDesc,
       image: "/1889c8da558725682709642aeaf212caab3ad5e6.jpg",
       logo: "/B-M-W.png",
       brandParam: "BMW",
@@ -384,7 +393,7 @@ export default function HomePage() {
     {
       name: "Mercedes-Benz",
       num: "02",
-      desc: "Exterior elements for passenger and SUV models.",
+      desc: t.home.brandMercedesDesc,
       image: "/13d46830bc0c8f31c49b6fb7035b8c4135d3134c.jpg",
       logo: "/Benz.png",
       brandParam: "Mercedes-Benz",
@@ -394,7 +403,7 @@ export default function HomePage() {
     {
       name: "Audi",
       num: "03",
-      desc: "Modern body and lighting parts.",
+      desc: t.home.brandAudiDesc,
       image: "/08b2b9be9642bbf6c5b41bc55de409ebd418d294.jpg",
       logo: "/Audi.png",
       brandParam: "Audi",
@@ -404,7 +413,7 @@ export default function HomePage() {
     {
       name: "Range Rover",
       num: "04",
-      desc: "Components for selected premium models.",
+      desc: t.home.brandRangeRoverDesc,
       image: "/2b8b934ac924c6a627a96fbf63e3f9026d394379.jpg",
       logo: "/Land-Rover.png",
       brandParam: "Range Rover",
@@ -436,7 +445,7 @@ export default function HomePage() {
   const categoryCardStyles = {
     title: "text-[19px] sm:text-[20px] font-bold text-white mb-1.5 group-hover:text-[#00C2CB] transition-colors",
     action: "inline-flex items-center gap-1.5 text-[14px] sm:text-[15px] font-semibold text-[#33FDFF] group-hover:text-[#00E5FF] transition-colors",
-    actionText: "Discover category",
+    actionText: t.home.discoverCategory,
   };
 
   return (
@@ -449,7 +458,7 @@ export default function HomePage() {
         <div className="absolute inset-0 z-0 overflow-hidden">
           <img
             src="/6e01705d37bba339a4a45c329968238c33c1ef92.png"
-            alt="Premium automotive replacement parts"
+            alt={t.home.heroImageAlt}
             className="w-full h-full object-cover object-[center_right] sm:object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/85 to-transparent w-full md:w-[65%]" />
@@ -460,7 +469,7 @@ export default function HomePage() {
           <div className="gsap-hero-content max-w-2xl">
             {/* Main Hero Headline with Letter-by-Letter Reveal */}
             <AnimatedText
-              text="Premium replacements. Perfect fitment."
+              text={t.home.heroTitle}
               variant="typewriter-char"
               as="h1"
               autoPlay={true}
@@ -471,7 +480,7 @@ export default function HomePage() {
 
             {/* Description Paragraph with Smooth Typewriter Reveal */}
             <AnimatedText
-              text="Discover high-quality replacement bumpers, headlights, grilles, and exterior parts for BMW, Mercedes-Benz, Audi, and Range Rover."
+              text={t.home.heroDesc}
               variant="smooth-paragraph"
               as="p"
               autoPlay={true}
@@ -495,7 +504,7 @@ export default function HomePage() {
                         setOemInput(e.target.value);
                         setShowDropdown(true);
                       }}
-                      placeholder="Enter OEM number, VIN, make or model"
+                      placeholder={t.home.searchPlaceholder}
                       className="w-full bg-transparent text-white placeholder-[#8A9EB5] text-sm sm:text-[15px] focus:outline-none px-2 py-2.5 sm:py-2"
                     />
                     {isSearching && (
@@ -508,7 +517,7 @@ export default function HomePage() {
                     type="submit"
                     className="w-full sm:w-auto bg-[#33FDFF] hover:bg-[#00f5ff] text-[#0B0F19] text-sm font-bold px-6 py-3 sm:py-3.5 rounded-lg shrink-0 transition-colors cursor-pointer shadow-md text-center"
                   >
-                    Search parts
+                    {t.home.searchButton}
                   </button>
                 </div>
               </form>
@@ -518,7 +527,7 @@ export default function HomePage() {
                 <div className="absolute left-0 right-0 top-full mt-2 bg-[#0C1524] border border-[#23354E] rounded-xl shadow-2xl overflow-hidden z-[100] backdrop-blur-xl divide-y divide-[#1D2B3F]">
                   {isSearching ? (
                     <div className="p-4 text-center text-sm text-[#8A9EB5]">
-                      Searching parts...
+                      {t.home.searchingParts}
                     </div>
                   ) : liveSuggestions.length > 0 ? (
                     <>
@@ -565,12 +574,12 @@ export default function HomePage() {
                         onClick={handleVehicleSearch}
                         className="p-3 text-center text-xs font-bold text-[#33FDFF] hover:bg-[#142338] transition-colors cursor-pointer"
                       >
-                        View all results for &quot;{oemInput}&quot; →
+                        {t.home.viewAllResultsFor} &quot;{oemInput}&quot; →
                       </div>
                     </>
                   ) : (
                     <div className="p-4 text-center text-sm text-[#8A9EB5]">
-                      No parts found matching &quot;{oemInput}&quot;. Try OEM number, brand or model.
+                      {t.home.noPartsFoundFor} &quot;{oemInput}&quot;. {t.home.tryOemOrModel}
                     </div>
                   )}
                 </div>
@@ -591,7 +600,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#0C1524]/80 hover:bg-[#142034] border border-[#23354E] text-[#D1DCE8] hover:text-white text-sm font-medium transition-all backdrop-blur-sm cursor-pointer"
               >
                 <Scan size={16} className="text-[#8A9EB5]" />
-                <span>Check by VIN</span>
+                <span>{t.home.checkByVin}</span>
                 <ChevronRight size={15} className="text-[#8A9EB5] ml-0.5" />
               </button>
             </div>
@@ -606,10 +615,10 @@ export default function HomePage() {
         {/* Header */}
         <div className="gsap-brand-header flex flex-col items-start justify-between mb-4 sm:mb-6">
           <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
-            PREMIUM BRANDS
+            {t.home.brandsKicker}
           </span>
           <AnimatedText
-            text="Replacement by Make and Model"
+            text={t.home.brandsTitle}
             variant="typewriter-char"
             as="h2"
             trigger="#vehicle-search-widget"
@@ -664,7 +673,7 @@ export default function HomePage() {
                   {b.desc}
                 </p>
                 <div className="inline-flex items-center gap-1.5 text-[14px] sm:text-[15px] font-semibold text-[#00E5EE] group-hover:text-[#3bf7ff] transition-colors">
-                  <span>Browse parts</span>
+                  <span>{t.home.browseParts}</span>
                   <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
                 </div>
               </div>
@@ -680,10 +689,10 @@ export default function HomePage() {
         {/* Header */}
         <div className="gsap-cat-header mb-8">
           <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2">
-            CATEGORIES
+            {t.home.categoriesKicker}
           </p>
           <AnimatedText
-            text="Parts by category"
+            text={t.home.categoriesTitle}
             variant="typewriter-char"
             as="h2"
             trigger="#categories-section"
@@ -760,8 +769,8 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="py-16 text-center text-slate-400 bg-[#070e12] border border-white/5 p-8 rounded">
-            <p className="text-base text-slate-300">No categories added yet.</p>
-            <p className="text-xs text-slate-500 mt-1">Categories created in Admin Panel will automatically appear here.</p>
+            <p className="text-base text-slate-300">{t.home.noCategories}</p>
+            <p className="text-xs text-slate-500 mt-1">{t.home.noCategoriesHint}</p>
           </div>
         )}
       </section>
@@ -774,10 +783,10 @@ export default function HomePage() {
         <div className="gsap-msp-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-9">
           <div>
             <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
-              SELECTED FROM THE CATALOG
+              {t.home.recommendedKicker}
             </p>
             <AnimatedText
-              text="Most selling parts"
+              text={t.home.recommendedTitle}
               variant="typewriter-char"
               as="h2"
               trigger="#msp-section"
@@ -790,7 +799,7 @@ export default function HomePage() {
             href="/products"
             className="bg-white hover:bg-slate-100 text-[#0B0F19] text-[14px] font-bold px-5 py-2.5 rounded shadow transition-all cursor-pointer"
           >
-            View All
+            {t.home.viewAll}
           </Link>
         </div>
 
@@ -842,15 +851,15 @@ export default function HomePage() {
 
                       <div className="space-y-2.5 border-t border-slate-100 pt-3 text-[12px] text-[#11161f] mb-6">
                         <div className="flex items-center justify-between">
-                          <span className="text-[#686B70]">Vehicle</span>
+                          <span className="text-[#686B70]">{t.home.vehicleLabel}</span>
                           <span className="font-semibold text-[#11161f] truncate max-w-[150px]">{vehicle}</span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[#686B70]">Number</span>
+                          <span className="text-[#686B70]">{t.home.numberLabel}</span>
                           <span className="font-mono text-[#11161f] truncate max-w-[150px]">{number}</span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[#686B70]">Finish</span>
+                          <span className="text-[#686B70]">{t.home.finishLabel}</span>
                           <span className="font-semibold text-[#11161f] truncate max-w-[150px]">{finish}</span>
                         </div>
                       </div>
@@ -861,7 +870,7 @@ export default function HomePage() {
                       href={`/inquiry?part=${encodeURIComponent(title)}&oem=${encodeURIComponent(number)}&model=${encodeURIComponent(vehicle)}`}
                       className="w-full bg-[#33FDFF] hover:bg-[#00c8d1] text-[#111214] text-[15px] font-bold py-3 px-3 rounded text-center transition-colors shadow-sm block"
                     >
-                      Inquire about the part
+                      {t.home.inquirePart}
                     </Link>
                   </div>
                 </div>
@@ -870,8 +879,8 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="py-16 text-center text-slate-400 bg-[#070e12] border border-white/5 p-8 rounded">
-            <p className="text-base text-slate-300">No parts currently listed.</p>
-            <p className="text-xs text-slate-500 mt-1">Products added via Admin Panel will automatically appear here.</p>
+            <p className="text-base text-slate-300">{t.home.noPartsListed}</p>
+            <p className="text-xs text-slate-500 mt-1">{t.home.noPartsListedHint}</p>
           </div>
         )}
       </section>
@@ -903,10 +912,10 @@ export default function HomePage() {
           {/* Right Column: Compatibility Checklist & Copy */}
           <div className="gsap-compat-content lg:col-span-7 flex flex-col justify-center">
             <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
-              COMPATIBILITY VERIFICATION
+              {t.home.compatKicker}
             </span>
             <AnimatedText
-              text="The right part starts with the right match."
+              text={t.home.compatTitle}
               variant="typewriter-char"
               as="h2"
               trigger="#compat-section"
@@ -915,7 +924,7 @@ export default function HomePage() {
               className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-medium text-white tracking-tight leading-[1.15] mb-4"
             />
             <AnimatedText
-              text="The same vehicle generation may have several equipment variants. Gather the most important data before sending an inquiry."
+              text={t.home.compatDesc}
               variant="smooth-paragraph"
               as="p"
               trigger="#compat-section"
@@ -925,16 +934,7 @@ export default function HomePage() {
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mb-8">
-              {[
-                "VIN and OEM/OE number",
-                "Generation and model year",
-                "Equipment package",
-                "PDC sensor holes",
-                "Radar and camera",
-                "Headlight washers",
-                "Lighting technology",
-                "EU or US specification",
-              ].map((item, idx) => (
+              {t.home.compatCheckItems.map((item, idx) => (
                 <div key={idx} className="gsap-compat-item flex items-center gap-2.5 text-[14px] text-[#FFFFFF] font-regular">
                   <Check size={14} className="text-[#00E5EE] shrink-0" strokeWidth={2.5} />
                   <span>{item}</span>
@@ -947,13 +947,13 @@ export default function HomePage() {
                 href="/contact-us?subject=Compatibility+Verification"
                 className="bg-[#33FDFF] hover:bg-[#00c8d1] text-[#0B0F19] px-7 py-3 rounded-md text-[14px] sm:text-[16px] font-bold shadow-md transition-all cursor-pointer"
               >
-                Verify the part
+                {t.home.verifyPart}
               </Link>
               <Link
                 href="/contact-us"
                 className="inline-flex items-center gap-1.5 text-[#F3F3F3] hover:text-white px-4 py-3 text-[14px] sm:text-[14px] font-bold transition-colors"
               >
-                <span>Contact an advisor</span>
+                <span>{t.home.contactAdvisor}</span>
                 <ChevronRight size={14} className="text-slate-400" />
               </Link>
             </div>
@@ -967,10 +967,10 @@ export default function HomePage() {
       <section id="process-section" className="pt-20 pb-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 bg-[#081516]">
         <div className="gsap-process-header mb-14">
           <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-3">
-            SIMPLE PROCESS
+            {t.home.processKicker}
           </p>
           <AnimatedText
-            text="How it works"
+            text={t.home.processTitle}
             variant="typewriter-char"
             as="h2"
             trigger="#process-section"
@@ -981,28 +981,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0">
-          {[
-            {
-              step: "01",
-              title: "Find a part",
-              desc: "Search by vehicle, OEM number, name, or VIN.",
-            },
-            {
-              step: "02",
-              title: "Check compatibility",
-              desc: "Provide vehicle data and required specification.",
-            },
-            {
-              step: "03",
-              title: "Send inquiry",
-              desc: "Include all product information.",
-            },
-            {
-              step: "04",
-              title: "Receive confirmation",
-              desc: "We will check availability, matching, and delivery options.",
-            },
-          ].map((item, idx) => (
+          {t.home.processSteps.map((item, idx) => (
             <div
               key={idx}
               className="gsap-process-step border-l border-white/10 pl-6 sm:pl-7 pr-4 py-2 flex flex-col justify-between"
@@ -1029,10 +1008,10 @@ export default function HomePage() {
       <section id="guides-section" className="pt-20 pb-28 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="gsap-guide-header mb-12">
           <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
-            KNOWLEDGE BASE
+            {t.home.guidesKicker}
           </p>
           <AnimatedText
-            text="Automotive guides"
+            text={t.home.guidesTitle}
             variant="typewriter-char"
             as="h2"
             trigger="#guides-section"
@@ -1041,7 +1020,7 @@ export default function HomePage() {
             className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-tight mb-2"
           />
           <AnimatedText
-            text="Practical tips to help identify the right part."
+            text={t.home.guidesDesc}
             variant="smooth-paragraph"
             as="p"
             trigger="#guides-section"
@@ -1121,7 +1100,7 @@ export default function HomePage() {
                       href={`/news/${blog.id}`}
                       className="inline-flex items-center gap-2 text-[14px] font-bold text-[#111214] hover:text-[#00c8d1] transition-colors mt-auto"
                     >
-                      <span>Read the article</span>
+                      <span>{t.home.readArticle}</span>
                       <ArrowRight size={13} className="text-slate-900" />
                     </Link>
                   </div>
@@ -1130,7 +1109,7 @@ export default function HomePage() {
             })
           ) : (
             <div className="col-span-full py-12 text-center text-[#8A9EB5]">
-              No automotive guides available.
+              {t.home.noGuides}
             </div>
           )}
         </div>
@@ -1145,18 +1124,18 @@ export default function HomePage() {
             {[
               {
                 icon: Box,
-                title: "Delivery in Poland",
-                desc: "We confirm delivery options individually.",
+                title: t.home.pillars[0].title,
+                desc: t.home.pillars[0].desc,
               },
               {
                 icon: Globe,
-                title: "European shipping",
-                desc: "We handle inquiries from European markets.",
+                title: t.home.pillars[1].title,
+                desc: t.home.pillars[1].desc,
               },
               {
                 icon: Headphones,
-                title: "Assistance in matching",
-                desc: "Support based on vehicle data.",
+                title: t.home.pillars[2].title,
+                desc: t.home.pillars[2].desc,
               },
             ].map((item, idx) => (
               <div
@@ -1190,10 +1169,10 @@ export default function HomePage() {
       <section id="help-section" className="pt-20 pb-28 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center bg-[#081516]">
         <div className="gsap-help-box max-w-3xl mx-auto flex flex-col items-center">
           <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-3 block">
-            NEED HELP?
+            {t.home.helpKicker}
           </span>
           <AnimatedText
-            text="Looking for a specific car part?"
+            text={t.home.helpTitle}
             variant="typewriter-char"
             as="h2"
             trigger="#help-section"
@@ -1202,7 +1181,7 @@ export default function HomePage() {
             className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-extrabold text-white tracking-tight mb-4 leading-tight"
           />
           <AnimatedText
-            text="Send vehicle data or OEM number, and our team will help identify the right component."
+            text={t.home.helpDesc}
             variant="smooth-paragraph"
             as="p"
             trigger="#help-section"
@@ -1216,13 +1195,13 @@ export default function HomePage() {
               href="/products"
               className="bg-[#00E5EE] hover:bg-[#00c8d1] text-[#081516] px-7 py-3 rounded text-[14px] sm:text-[15px] font-bold shadow-md transition-all cursor-pointer min-w-[120px]"
             >
-              Find a part
+              {t.home.findPart}
             </Link>
             <Link
               href="/contact-us"
               className="bg-white hover:bg-slate-100 text-[#111214] px-7 py-3 rounded text-[14px] sm:text-[15px] font-bold shadow-md transition-all cursor-pointer min-w-[120px]"
             >
-              Contact us
+              {t.home.contactUs}
             </Link>
           </div>
         </div>
