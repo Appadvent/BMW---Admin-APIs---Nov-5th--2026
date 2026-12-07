@@ -15,6 +15,7 @@ import {
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { useLanguage } from '../utils/LanguageContext';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -37,6 +38,7 @@ const ALL_BUMPER_SPECS = [
 // Curated automotive parts catalogue ensuring every filter combination returns matching parts
 // Matching Figma Frame 169:1136, BMW parts, Mercedes-Benz parts, and Rangerover parts frames
 function ProductsContent() {
+  const { t } = useLanguage();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -632,7 +634,7 @@ function ProductsContent() {
         >
           <span className="flex items-center gap-2">
             <SlidersHorizontal size={16} className="text-[#F3F3F3] font-regular" />
-            Filters {selectedBrand !== 'all' && `(${selectedBrand})`}
+            {t.products.filters} {selectedBrand !== 'all' && `(${selectedBrand})`}
           </span>
           {mobileFilterOpen ? <X size={14} /> : <ChevronDown size={14} />}
         </button>
@@ -655,14 +657,14 @@ function ProductsContent() {
             <div>
               <div className="flex items-center justify-between pb-2">
                 <h3 className="text-[16px] font-regular text-white tracking-wide">
-                  Filters
+                  {t.products.filters}
                 </h3>
                 <button
                   type="button"
                   onClick={handleClearAll}
                   className="text-[12px] text-[#33FDFF] hover:text-[#33FDFF] transition-colors cursor-pointer font-bold"
                 >
-                  Clear all
+                  {t.products.clearAll}
                 </button>
               </div>
               <div className="w-full h-[1px] bg-white mt-1 mb-5" />
@@ -673,12 +675,12 @@ function ProductsContent() {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-[14px] font-medium text-[#F3F3F3] block">
-                    Vehicle brand
+                    {t.products.vehicleBrand}
                   </h4>
                 </div>
                 <div className="space-y-2">
                   {[
-                    { id: 'all', label: 'All' },
+                    { id: 'all', label: t.products.all },
                     { id: 'BMW', label: 'BMW' },
                     { id: 'Mercedes-Benz', label: 'MERCEDES-BENZ' },
                     { id: 'Audi', label: 'AUDI' },
@@ -724,7 +726,7 @@ function ProductsContent() {
                   className="w-full flex items-center justify-between py-3 cursor-pointer select-none text-left"
                 >
                   <span className={`text-[14px] font-medium ${selectedModelGen !== 'all' ? 'text-[#00E5EE]' : 'text-[#F3F3F3]'}`}>
-                    Model and generation
+                    {t.products.modelAndGeneration}
                     {selectedModelGen !== 'all' && ' •'}
                   </span>
                   <span className="text-[#9CA2A2] text-[15px] font-light leading-none">
@@ -966,7 +968,7 @@ function ProductsContent() {
             {/* Section 3: Bumper specification */}
             <div className="border-t border-[#1b2d30] pt-4 mt-4">
               <h4 className="text-[14px] font-medium text-[#F3F3F3] mb-3 block">
-                Bumper specification
+                {t.products.bumperSpec}
               </h4>
               <div className="space-y-2">
                 {ALL_BUMPER_SPECS.map((spec) => {
@@ -1005,10 +1007,10 @@ function ProductsContent() {
               <div className="shrink-0 flex items-center justify-between sm:block">
                 <div>
                   <span className="text-[16px] font-bold text-white block">
-                    {sortedProducts.length} results
+                    {sortedProducts.length} {t.products.results}
                   </span>
                   <span className="text-[9px] text-[#9CA2A2] mt-0.5 block">
-                    Showing all spare parts
+                    {t.products.showingAll}
                   </span>
                 </div>
               </div>
@@ -1037,7 +1039,7 @@ function ProductsContent() {
                       setCurrentPage(1);
                     }
                   }}
-                  placeholder="Enter OEM number, VIN, make or model"
+                  placeholder={t.products.searchPlaceholder}
                   className="w-full bg-[#0d1c1e] border border-[#1b2d30] rounded-md pl-9 pr-9 py-2 text-sm sm:text-[16px] text-[#9CA2A2] placeholder-slate-400 focus:outline-none focus:border-[#00E5EE] transition-colors"
                 />
                 {searchQuery && (

@@ -2,8 +2,10 @@
 import React from "react";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import { useLanguage } from "../utils/LanguageContext";
 
 export default function Footer() {
+  const { t } = useLanguage();
   return (
     <>
       <footer className="w-full bg-[#070A10] text-slate-400 pt-16 pb-12 border-t border-[#1E293B] font-sans">
@@ -19,34 +21,34 @@ export default function Footer() {
                 />
               </Link>
               <p className="text-[14px] leading-relaxed max-w-xs text-[#999B9E] font-regular pt-1">
-                Specialized catalog of replacement body elements for European premium vehicles.
+                {t.footer.description}
               </p>
             </div>
 
             {/* Column 3: CATALOG */}
             <div className="flex flex-col space-y-3">
               <h3 className="text-[#77797C] text-[9px] font-regular tracking-widest uppercase">
-                Catalog
+                {t.footer.catalog}
               </h3>
               <ul className="space-y-2 text-[14px] text-[#C9CACC]">
                 <li>
                   <Link href="/products?category=bumpers" className="hover:text-[#00C2CB] transition-colors">
-                    Bumpers
+                    {t.footer.bumpers}
                   </Link>
                 </li>
                 <li>
                   <Link href="/products?category=headlights" className="hover:text-[#00C2CB] transition-colors">
-                    Headlights
+                    {t.footer.headlights}
                   </Link>
                 </li>
                 <li>
                   <Link href="/products?category=grilles" className="hover:text-[#00C2CB] transition-colors">
-                    Grilles
+                    {t.footer.grilles}
                   </Link>
                 </li>
                 <li>
                   <Link href="/products?category=trims" className="hover:text-[#00C2CB] transition-colors">
-                    Trims and splitters
+                    {t.footer.trimsAndSplitters}
                   </Link>
                 </li>
               </ul>
@@ -55,7 +57,7 @@ export default function Footer() {
             {/* Column 4: BRANDS */}
             <div className="flex flex-col space-y-3">
               <h3 className="text-[#77797C] text-[9px] font-regular tracking-widest uppercase">
-                Brands
+                {t.footer.brands}
               </h3>
               <ul className="space-y-2 text-[14px] text-[#C9CACC]">
                 <li>
@@ -89,27 +91,27 @@ export default function Footer() {
             {/* Column 5: INFORMATION */}
             <div className="flex flex-col space-y-3">
               <h3 className="text-[#77797C] text-[9px] font-regular tracking-widest uppercase">
-                Information
+                {t.footer.information}
               </h3>
               <ul className="space-y-2 text-[14px] text-[#C9CACC]">
                 <li>
                   <Link href="/contact-us?subject=VIN+Verification" className="hover:text-[#00C2CB] transition-colors">
-                    VIN verification
+                    {t.footer.vinVerification}
                   </Link>
                 </li>
                 <li>
                   <Link href="/about" className="hover:text-[#00C2CB] transition-colors">
-                    B2B cooperation
+                    {t.footer.b2bCooperation}
                   </Link>
                 </li>
                 <li>
                   <Link href="/news" className="hover:text-[#00C2CB] transition-colors">
-                    Guides
+                    {t.footer.guides}
                   </Link>
                 </li>
                 <li>
                   <Link href="/admin/login" className="hover:text-[#00C2CB] transition-colors">
-                    Admin panel
+                    {t.footer.adminPanel}
                   </Link>
                 </li>
               </ul>
@@ -118,7 +120,7 @@ export default function Footer() {
             {/* Column 6: CONTACT */}
             <div className="flex flex-col space-y-3">
               <h3 className="text-[#77797C] text-[9px] font-regular tracking-widest uppercase">
-                Contact
+                {t.footer.contact}
               </h3>
               <ul className="space-y-2 text-[14px] text-[#C9CACC] font-semibold">
                 <li>
@@ -137,11 +139,11 @@ export default function Footer() {
 
           {/* Bottom Copyright & Disclaimer matching Figma */}
           <div className="pt-8 border-t border-[#1E293B]/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[14px] text-[#6F7175] font-regular">
-            <p>&copy; 2025 Motorium. Demonstration project.</p>
+            <p>{t.footer.copyright}</p>
             <div className="flex items-center gap-6 text-[14px] text-[#6F7175] font-regular">
-              <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">Privacy policy</Link>
-              <Link href="/terms-of-service" className="hover:text-slate-300 transition-colors">Terms of service</Link>
-              <Link href="/cookie-settings" className="hover:text-slate-300 transition-colors">Cookie settings</Link>
+              <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">{t.footer.privacyPolicy}</Link>
+              <Link href="/terms-of-service" className="hover:text-slate-300 transition-colors">{t.footer.termsOfService}</Link>
+              <Link href="/cookie-settings" className="hover:text-slate-300 transition-colors">{t.footer.cookieSettings}</Link>
             </div>
           </div>
         </div>
@@ -152,7 +154,7 @@ export default function Footer() {
         href="https://wa.me/48000000000"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Contact on WhatsApp"
+        aria-label={t.footer.whatsappAria}
         className="fixed bottom-6 right-6 z-50 w-12 h-12 flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer"
       >
         <img src="/whatsapp.png" alt="WhatsApp" className="w-12 h-12 object-contain drop-shadow-md" />

@@ -3,6 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import AnimatedText from "./AnimatedText";
+import { useLanguage } from "../utils/LanguageContext";
 
 interface NewsDetailPageProps {
   id: string;
@@ -206,6 +207,7 @@ const getArticleData = (id: string): ArticleData => {
 };
 
 export default function NewsDetailPage({ id }: NewsDetailPageProps) {
+  const { t } = useLanguage();
   const article = getArticleData(id);
 
   return (
@@ -214,11 +216,11 @@ export default function NewsDetailPage({ id }: NewsDetailPageProps) {
         {/* Breadcrumb matching Figma */}
         <div className="flex items-center gap-1.5 text-xs text-[#00E5EE] mb-6 flex-wrap">
           <Link href="/" className="hover:underline">
-            Home
+            {t.news.home}
           </Link>
           <span className="text-[#00E5EE]/60">|</span>
           <Link href="/news" className="hover:underline">
-            Blogs
+            {t.news.blogs}
           </Link>
           <span className="text-[#00E5EE]/60">|</span>
           <span className="text-[#00E5EE] truncate max-w-[320px] sm:max-w-none">
@@ -398,7 +400,7 @@ export default function NewsDetailPage({ id }: NewsDetailPageProps) {
               href={`/news/${article.nextArticleId}`}
               className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#00E5EE] hover:text-[#38ef7d] transition-colors"
             >
-              <span>Next article</span>
+              <span>{t.news.nextArticle}</span>
               <ArrowRight size={14} />
             </Link>
           </div>
