@@ -461,8 +461,13 @@ export default function HomePage() {
             alt={t.home.heroImageAlt}
             className="w-full h-full object-cover object-[center_right] sm:object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#070b12] via-[#070b12]/85 to-transparent w-full md:w-[65%]" />
-          <div className="absolute inset-0 bg-black/20" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(0deg, rgba(10, 11, 13, 0.65) 0%, rgba(10, 11, 13, 0) 45%), linear-gradient(90deg, #081516 0%, rgba(8, 21, 22, 0.78) 38%, rgba(8, 21, 22, 0.12) 72%, rgba(8, 21, 22, 0.34) 100%)",
+            }}
+          />
         </div>
 
         <div className="relative z-10 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-16 sm:py-24">
@@ -611,7 +616,8 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* VEHICLE / VIN FILTER WIDGET */}
       {/* ========================================================================= */}
-      <section id="vehicle-search-widget" className="relative pt-6 sm:pt-8 pb-10 sm:pb-12 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 border-b border-[#26354A] bg-[#081516]">
+      <section id="vehicle-search-widget" className="relative w-full border-b border-[#26354A] bg-[#081516]">
+        <div className="pt-6 sm:pt-8 pb-10 sm:pb-12 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="gsap-brand-header flex flex-col items-start justify-between mb-4 sm:mb-6">
           <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
@@ -680,12 +686,14 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
+        </div>
       </section>
 
       {/* ========================================================================= */}
       {/* 2. PARTS BY CATEGORY SECTION */}
       {/* ========================================================================= */}
-      <section id="categories-section" className="py-16 sm:py-20 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 border-b border-[#26354A] bg-[#000000]">
+      <section id="categories-section" className="w-full border-b border-[#26354A] bg-[#000000]">
+        <div className="py-16 sm:py-20 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="gsap-cat-header mb-8">
           <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2">
@@ -773,12 +781,14 @@ export default function HomePage() {
             <p className="text-xs text-slate-500 mt-1">{t.home.noCategoriesHint}</p>
           </div>
         )}
+        </div>
       </section>
 
       {/* ========================================================================= */}
       {/* 3. MOST SELLING PARTS */}
       {/* ========================================================================= */}
-      <section id="msp-section" className="pt-20 pb-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 border-b border-[#26354A]/40 bg-[#081516]">
+      <section id="msp-section" className="w-full border-b border-[#26354A]/40 bg-[#081516]">
+        <div className="pt-20 pb-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="gsap-msp-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-9">
           <div>
@@ -883,12 +893,14 @@ export default function HomePage() {
             <p className="text-xs text-slate-500 mt-1">{t.home.noPartsListedHint}</p>
           </div>
         )}
+        </div>
       </section>
 
       {/* ========================================================================= */}
       {/* 4. COMPATIBILITY VERIFICATION */}
       {/* ========================================================================= */}
-      <section id="compat-section" className="py-16 sm:py-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 border-b border-[#26354A]/40 bg-[#000000]">
+      <section id="compat-section" className="w-full border-b border-[#26354A]/40 bg-[#000000]">
+        <div className="py-16 sm:py-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left Column: Car Front-End Image */}
           <div className="gsap-compat-img lg:col-span-5 relative overflow-hidden border border-white/10 bg-[#0d141e] aspect-square flex items-center justify-center shadow-2xl group">
@@ -959,12 +971,14 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       {/* ========================================================================= */}
       {/* 5. SIMPLE PROCESS */}
       {/* ========================================================================= */}
-      <section id="process-section" className="pt-20 pb-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 bg-[#081516]">
+      <section id="process-section" className="w-full bg-[#081516]">
+        <div className="pt-20 pb-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="gsap-process-header mb-14">
           <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-3">
             {t.home.processKicker}
@@ -999,6 +1013,7 @@ export default function HomePage() {
               </div>
             </div>
           ))}
+        </div>
         </div>
       </section>
 
@@ -1050,17 +1065,17 @@ export default function HomePage() {
             blogs.slice(0, 3).map((blog: any, idx: number) => {
               const formattedDate = blog.publishedDate
                 ? new Date(blog.publishedDate).toLocaleDateString("en-GB", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                  }).replace(/\//g, ".")
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                }).replace(/\//g, ".")
                 : blog.createdAt
-                ? new Date(blog.createdAt).toLocaleDateString("en-GB", {
+                  ? new Date(blog.createdAt).toLocaleDateString("en-GB", {
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",
                   }).replace(/\//g, ".")
-                : "";
+                  : "";
 
               const categoryName = blog.category?.name || "KNOWLEDGE BASE";
               const badgeText = formattedDate ? `${categoryName} • ${formattedDate}` : categoryName;
@@ -1140,9 +1155,8 @@ export default function HomePage() {
             ].map((item, idx) => (
               <div
                 key={idx}
-                className={`gsap-pillar-item flex items-center justify-start md:justify-center px-4 sm:px-6 py-2 ${
-                  idx !== 0 ? "md:border-l md:border-white/15" : ""
-                }`}
+                className={`gsap-pillar-item flex items-center justify-start md:justify-center px-4 sm:px-6 py-2 ${idx !== 0 ? "md:border-l md:border-white/15" : ""
+                  }`}
               >
                 <div className="flex items-center gap-4 py-1 max-w-sm w-full mx-auto md:mx-0">
                   <div className="w-10 h-10 rounded-lg bg-[#00E5EE]/10 border border-[#00E5EE]/20 flex items-center justify-center shrink-0">
@@ -1166,7 +1180,8 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* 9. NEED HELP? */}
       {/* ========================================================================= */}
-      <section id="help-section" className="pt-20 pb-28 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 text-center bg-[#081516]">
+      <section id="help-section" className="w-full text-center bg-[#081516]">
+        <div className="pt-20 pb-28 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="gsap-help-box max-w-3xl mx-auto flex flex-col items-center">
           <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-3 block">
             {t.home.helpKicker}
@@ -1204,6 +1219,7 @@ export default function HomePage() {
               {t.home.contactUs}
             </Link>
           </div>
+        </div>
         </div>
       </section>
     </main>
