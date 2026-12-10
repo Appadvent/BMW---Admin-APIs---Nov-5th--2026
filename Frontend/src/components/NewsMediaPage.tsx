@@ -15,7 +15,7 @@ if (typeof window !== "undefined") {
 }
 
 export default function NewsMediaPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const dispatch = useAppDispatch();
   const [searchQuery, setSearchQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -56,20 +56,22 @@ export default function NewsMediaPage() {
             .replace(/\//g, ".")
         : "14.05.2025";
 
+      const rawTitle = language === "pl" && blog.titlePl ? blog.titlePl : blog.title;
+      const rawDesc = language === "pl" && blog.descriptionPl ? blog.descriptionPl : blog.description;
       const categoryName = blog.category?.name || t.news.knowledgeBaseFallback;
-      const cleanDesc = blog.description
-        ? blog.description.replace(/<[^>]*>/g, "").trim()
+      const cleanDesc = rawDesc
+        ? rawDesc.replace(/<[^>]*>/g, "").trim()
         : t.news.descFallback;
 
       return {
         id: blog.id,
         badge: `${categoryName} • ${formattedDate}`,
-        title: blog.title || t.news.titleFallback,
+        title: rawTitle || t.news.titleFallback,
         desc: cleanDesc,
         image: blog.image || fallbackImages[idx % fallbackImages.length],
       };
     });
-  }, [blogs, t.news]);
+  }, [blogs, language, t.news]);
 
   const filteredGuides = useMemo(() => {
     if (!searchQuery.trim()) return allGuides;
