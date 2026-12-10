@@ -8,9 +8,11 @@ export const createPage = Joi.object({
     title: Joi.string().required().example("Privacy Policy").messages({
         "string.empty": "Title is required",
     }),
+    titlePl: Joi.string().optional().allow("", null),
     content: Joi.string().required().example("Content for Privacy Policy").messages({
         "string.empty": "Content is required",
     }),
+    contentPl: Joi.string().optional().allow("", null),
 })
 
 export const validateCreatePage = (
@@ -31,7 +33,9 @@ export const validateCreatePage = (
 export const updatePage = Joi.object({
     type: Joi.string().optional().allow("").example("policy"),
     title: Joi.string().optional().allow("").example("Privacy Policy"),
+    titlePl: Joi.string().optional().allow("", null),
     content: Joi.string().optional().allow("").example("Content for Privacy Policy"),
+    contentPl: Joi.string().optional().allow("", null),
 });
 
 export const validateUpdatePage = (

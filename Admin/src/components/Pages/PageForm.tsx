@@ -22,6 +22,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { pageService } from "../../services/api";
+import { translateEnToPl } from "../../utils/translateEnToPl";
 
 const quillModules = {
   toolbar: [
@@ -43,15 +44,18 @@ const PageForm: React.FC = () => {
 
   const [form] = Form.useForm();
   const [content, setContent] = useState(page?.content || "");
+  const [contentPl, setContentPl] = useState(page?.contentPl || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (page) {
       form.setFieldsValue({
         title: page.title,
+        titlePl: page.titlePl || "",
         type: page.type,
       });
       setContent(page.content || "");
+      setContentPl(page.contentPl || "");
     }
   }, [page, form]);
 
@@ -84,8 +88,10 @@ const PageForm: React.FC = () => {
     try {
       const payload = {
         title: values.title.trim(),
+        titlePl: values.titlePl ? values.titlePl.trim() : null,
         type: values.type,
         content: content,
+        contentPl: contentPl || null,
       };
 
       let response;
@@ -160,13 +166,37 @@ const PageForm: React.FC = () => {
                 name="title"
                 label={
                   <span className="font-semibold text-gray-700 text-sm">
-                    Page Title <span className="text-red-500">*</span>
+                    Page Title (English) <span className="text-red-500">*</span>
                   </span>
                 }
-                rules={[{ required: true, message: "Please enter the page title" }]}
+                rules={[{ required: true, message: "Please enter the English page title" }]}
               >
                 <Input
                   placeholder="e.g. Privacy Policy, Terms of Service"
+                  size="large"
+                  className="rounded-lg h-12 text-base"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    clearTimeout((window as any).__pageTitlePlTimer);
+                    (window as any).__pageTitlePlTimer = setTimeout(async () => {
+                      const pl = await translateEnToPl(val);
+                      if (pl) form.setFieldValue("titlePl", pl);
+                    }, 600);
+                  }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="titlePl"
+                label={
+                  <span className="font-semibold text-gray-700 text-sm">
+                    Page Title (Polish) <span className="text-red-500">*</span>
+                  </span>
+                }
+                rules={[{ required: true, message: "Please enter the Polish page title" }]}
+              >
+                <Input
+                  placeholder="np. Polityka prywatności, Regulamin"
                   size="large"
                   className="rounded-lg h-12 text-base"
                 />
@@ -191,18 +221,48 @@ const PageForm: React.FC = () => {
                   <Select.Option value="privacy_and_policy">Privacy Policy</Select.Option>
                   <Select.Option value="terms_and_conditions">Terms & Conditions</Select.Option>
                   {/* <Select.Option value="about">About Us</Select.Option>
-                  <Select.Option value="refund_policy">Refund & Return Policy</Select.Option> */}
-                  <Select.Option value="cookie_policy">Cookie Policy</Select.Option>
+                  <Select.Option value="refund_policy">Refund & Return Policy</Select.Option>
+                  <Select.Option value="cookie_policy">Cookie Policy</Select.Option> */}
                 </Select>
               </Form.Item>
             </Col>
           </Row>
 
-          {/* Rich Text Editor */}
+          {/* Rich Text Editor (English) */}
           <Form.Item
             label={
               <span className="font-semibold text-gray-700 text-sm">
-                Page Content <span className="text-red-500">*</span>
+                Page Content (English) <span className="text-red-500">*</span>
+              </span>
+            }
+            required
+            className="mb-6"
+          >
+            <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+              <ReactQuill
+                theme="snow"
+                value={content}
+                onChange={(val) => {
+                  setContent(val);
+                  const plain = val.replace(/<(.|\n)*?>/g, "").trim();
+                  clearTimeout((window as any).__pageContentPlTimer);
+                  (window as any).__pageContentPlTimer = setTimeout(async () => {
+                    const pl = await translateEnToPl(plain);
+                    if (pl) setContentPl(`<p>${pl}</p>`);
+                  }, 700);
+                }}
+                modules={quillModules}
+                placeholder="Write the full content of your page in English..."
+                style={{ height: "350px", marginBottom: "42px" }}
+              />
+            </div>
+          </Form.Item>
+
+          {/* Rich Text Editor (Polish) */}
+          <Form.Item
+            label={
+              <span className="font-semibold text-gray-700 text-sm">
+                Page Content (Polish) <span className="text-red-500">*</span>
               </span>
             }
             required
@@ -211,10 +271,10 @@ const PageForm: React.FC = () => {
             <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm">
               <ReactQuill
                 theme="snow"
-                value={content}
-                onChange={setContent}
+                value={contentPl}
+                onChange={setContentPl}
                 modules={quillModules}
-                placeholder="Write the full content of your page, policy terms, clauses, or documentation here..."
+                placeholder="Wpisz pełną treść strony po polsku..."
                 style={{ height: "350px", marginBottom: "42px" }}
               />
             </div>
