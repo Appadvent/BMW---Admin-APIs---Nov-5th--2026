@@ -6,10 +6,12 @@ export const createProduct = Joi.object({
     "string.empty": "Title is required",
     "any.required": "Title is required",
   }),
+  titlePl: Joi.string().optional().allow(null, ""),
   description: Joi.string().required().messages({
     "string.empty": "Description is required",
     "any.required": "Description is required",
   }),
+  descriptionPl: Joi.string().optional().allow(null, ""),
   image: Joi.string().optional().allow(null, "").messages({
     "string.base": "Image must be a valid URL string",
   }),
@@ -84,9 +86,11 @@ export const updateProduct = Joi.object({
   title: Joi.string().optional().allow("").messages({
     "string.empty": "Title cannot be empty",
   }),
+  titlePl: Joi.string().optional().allow(null, ""),
   description: Joi.string().optional().allow("").messages({
     "string.empty": "Description cannot be empty",
   }),
+  descriptionPl: Joi.string().optional().allow(null, ""),
   image: Joi.string().optional().allow(null, "").messages({
     "string.base": "Image must be a valid URL string",
   }),
@@ -161,10 +165,12 @@ export const bulkProductRowSchema = Joi.object({
     "string.empty": "title is required",
     "any.required": "title is required",
   }),
+  titlePl: Joi.string().trim().optional().allow(null, ""),
   description: Joi.string().trim().min(1).required().messages({
     "string.empty": "description is required",
     "any.required": "description is required",
   }),
+  descriptionPl: Joi.string().trim().optional().allow(null, ""),
   categoryId: Joi.number().integer().positive().optional().allow(null),
   subcategoryId: Joi.number().integer().positive().optional().allow(null),
   make: Joi.string().trim().optional().allow(null, ""),

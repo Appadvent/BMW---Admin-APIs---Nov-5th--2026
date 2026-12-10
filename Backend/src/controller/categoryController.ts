@@ -7,7 +7,7 @@ export const CategoryController = {
   // CREATE CATEGORY
   createCategory: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { name, description, image } = req.body;
+      const { name, namePl, description, descriptionPl, image } = req.body;
 
       // Check for duplicate
       const existingCategory = await CategoryDao.findCategoryByName(name);
@@ -21,7 +21,9 @@ export const CategoryController = {
 
       const category = await CategoryDao.createCategory({
         name,
+        namePl: typeof namePl === "string" ? namePl : undefined,
         description: typeof description === "string" ? description : undefined,
+        descriptionPl: typeof descriptionPl === "string" ? descriptionPl : undefined,
         image: typeof image === "string" ? image : undefined,
       });
 
@@ -78,7 +80,7 @@ export const CategoryController = {
   updateCategory: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const { name, description, image } = req.body;
+      const { name, namePl, description, descriptionPl, image } = req.body;
 
       const existingCategory = await CategoryDao.getCategoryById(Number(id));
       if (!existingCategory) {
@@ -108,7 +110,9 @@ export const CategoryController = {
 
       const updatedCategory = await CategoryDao.updateCategory(Number(id), {
         name,
+        namePl: namePl !== undefined ? (typeof namePl === "string" ? namePl : undefined) : existingCategory.namePl,
         description: description !== undefined ? (typeof description === "string" ? description : undefined) : existingCategory.description,
+        descriptionPl: descriptionPl !== undefined ? (typeof descriptionPl === "string" ? descriptionPl : undefined) : existingCategory.descriptionPl,
         image: image !== undefined ? (typeof image === "string" ? image : undefined) : existingCategory.image,
       });
 

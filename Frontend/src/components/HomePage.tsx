@@ -27,7 +27,7 @@ if (typeof window !== "undefined") {
 }
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const mainRef = useRef<HTMLDivElement>(null);
@@ -434,7 +434,7 @@ export default function HomePage() {
 
   const dynamicCategories = (categories && Array.isArray(categories) ? categories : []).map((cat: any, idx: number) => ({
     id: cat.id,
-    name: cat.name || cat.title || "Category",
+    name: (language === "pl" && cat.namePl) ? cat.namePl : (cat.name || cat.title || "Category"),
     href: `/products?categoryId=${cat.id}`,
     image: cat.image || defaultCategoryImages[idx % defaultCategoryImages.length],
   }));
@@ -821,7 +821,7 @@ export default function HomePage() {
               const findSpec = (keyword: string) =>
                 specs.find((s: any) => s.name?.toLowerCase().includes(keyword))?.value;
 
-              const title = p.title || p.name || 'Automotive Replacement Part';
+              const title = (language === "pl" && p.titlePl) ? p.titlePl : (p.title || p.name || 'Automotive Replacement Part');
               const badge = p.make?.toUpperCase() || (p.tag ? p.tag.toUpperCase() : 'OEM');
               const vehicle = p.model || findSpec('model') || findSpec('version') || 'OEM Specification';
               const number = p.oemNumber || findSpec('oem') || findSpec('number') || 'OEM: Available';
@@ -1081,8 +1081,10 @@ export default function HomePage() {
               const badgeText = formattedDate ? `${categoryName} • ${formattedDate}` : categoryName;
 
               // Strip HTML tags for clean card description preview
-              const cleanDesc = blog.description
-                ? blog.description.replace(/<[^>]*>/g, "").trim()
+              const rawTitle = language === "pl" && blog.titlePl ? blog.titlePl : blog.title;
+              const rawDesc = language === "pl" && blog.descriptionPl ? blog.descriptionPl : blog.description;
+              const cleanDesc = rawDesc
+                ? rawDesc.replace(/<[^>]*>/g, "").trim()
                 : "";
 
               const displayImage = blog.image || "/1889c8da558725682709642aeaf212caab3ad5e6.jpg";
@@ -1105,7 +1107,7 @@ export default function HomePage() {
                         {badgeText}
                       </span>
                       <h3 className="text-[17px] sm:text-lg font-medium text-[#111214] mb-3 leading-snug line-clamp-2">
-                        {blog.title}
+                        {rawTitle}
                       </h3>
                       <p className="text-[14px] text-[#686B70] leading-relaxed mb-6 line-clamp-2">
                         {cleanDesc}

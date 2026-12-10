@@ -32,6 +32,7 @@ import "react-quill/dist/quill.snow.css";
 import { useDispatch } from "react-redux";
 import { createProduct, updateProduct } from "../../store/slices/productSlice";
 import { uploadService, categoryService, subcategoryService, productService } from "../../services/api";
+import { translateEnToPl } from "../../utils/translateEnToPl";
 
 const TITLE_LIMIT = 100;
 const DESCRIPTION_LIMIT = 500;
@@ -134,7 +135,9 @@ const ProductForm: React.FC = () => {
     if (product) {
       form.setFieldsValue({
         title: product.title,
+        titlePl: product.titlePl || "",
         description: product.description,
+        descriptionPl: product.descriptionPl || "",
         image: product.image,
         brochure: product.brochure,
         tag: product.tag || null,
@@ -369,7 +372,9 @@ const ProductForm: React.FC = () => {
     try {
       const payload = {
         title: values.title.trim(),
+        titlePl: values.titlePl ? values.titlePl.trim() : null,
         description: values.description || "",
+        descriptionPl: values.descriptionPl || null,
         image: finalImage,
         brochure: brochureUrl || form.getFieldValue("brochure") || undefined,
         tag: values.tag ? String(values.tag).trim() : null,
@@ -486,6 +491,24 @@ const ProductForm: React.FC = () => {
         form={form}
         layout="vertical"
         onFinish={handleSubmit}
+        onValuesChange={(changedValues) => {
+          if (changedValues.title !== undefined) {
+            const val = changedValues.title;
+            clearTimeout((window as any).__prodTitlePlTimer);
+            (window as any).__prodTitlePlTimer = setTimeout(async () => {
+              const pl = await translateEnToPl(val);
+              if (pl) form.setFieldValue("titlePl", pl);
+            }, 600);
+          }
+          if (changedValues.description !== undefined) {
+            const plain = String(changedValues.description).replace(/<(.|\n)*?>/g, "").trim();
+            clearTimeout((window as any).__prodDescPlTimer);
+            (window as any).__prodDescPlTimer = setTimeout(async () => {
+              const pl = await translateEnToPl(plain);
+              if (pl) form.setFieldValue("descriptionPl", `<p>${pl}</p>`);
+            }, 700);
+          }
+        }}
         onFinishFailed={({ errorFields }) => {
           if (errorFields && errorFields.length > 0) {
             const firstErr = errorFields[0].errors[0];
@@ -513,11 +536,11 @@ const ProductForm: React.FC = () => {
                 name="title"
                 label={
                   <span className="font-semibold text-gray-700 text-sm">
-                    Product Title <span className="text-red-500">*</span>
+                    Product Title (English) <span className="text-red-500">*</span>
                   </span>
                 }
                 rules={[
-                  { required: true, message: "Please enter product title" },
+                  { required: true, message: "Please enter English product title" },
                   {
                     max: TITLE_LIMIT,
                     message: `Title cannot exceed ${TITLE_LIMIT} characters.`,
@@ -527,6 +550,32 @@ const ProductForm: React.FC = () => {
               >
                 <Input
                   placeholder="e.g. BMW G20 Front Bumper Complete Assembly"
+                  size="large"
+                  maxLength={TITLE_LIMIT}
+                  showCount
+                  className="rounded-lg text-base h-12"
+                />
+              </Form.Item>
+
+              {/* Title (Polish) */}
+              <Form.Item
+                name="titlePl"
+                label={
+                  <span className="font-semibold text-gray-700 text-sm">
+                    Product Title (Polish) <span className="text-red-500">*</span>
+                  </span>
+                }
+                rules={[
+                  { required: true, message: "Please enter Polish product title" },
+                  {
+                    max: TITLE_LIMIT,
+                    message: `Title cannot exceed ${TITLE_LIMIT} characters.`,
+                  },
+                ]}
+                className="mb-6"
+              >
+                <Input
+                  placeholder="np. Kompletny zderzak przedni BMW G20"
                   size="large"
                   maxLength={TITLE_LIMIT}
                   showCount
@@ -654,6 +703,34 @@ const ProductForm: React.FC = () => {
                   className="product-quill"
                   modules={quillModules}
                   placeholder="Write a concise description of the product, its specifications, key advantages, and applications..."
+                />
+              </Form.Item>
+
+              {/* Big Rich Text Description (Polish) */}
+              <Form.Item
+                name="descriptionPl"
+                label={
+                  <span className="font-semibold text-gray-700 text-sm">
+                    Product Description (Polish) <span className="text-red-500">*</span>
+                  </span>
+                }
+                rules={[
+                  {
+                    validator: (_, value) => {
+                      const cleanText = value ? value.replace(/<(.|\n)*?>/g, "").trim() : "";
+                      if (!cleanText) {
+                        return Promise.reject(new Error("Please enter Polish product description"));
+                      }
+                      return Promise.resolve();
+                    },
+                  },
+                ]}
+                className="mb-2 mt-6"
+              >
+                <ReactQuill
+                  className="product-quill"
+                  modules={quillModules}
+                  placeholder="Wpisz zwięzły opis produktu po polsku, jego specyfikację i zalety..."
                 />
               </Form.Item>
             </Card>

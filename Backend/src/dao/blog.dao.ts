@@ -36,7 +36,9 @@ export const BlogDao = {
 //   },
 createBlog: async (data: {
   title: string;
+  titlePl?: string | null;
   description: string;
+  descriptionPl?: string | null;
   image?: string;
   categoryId: number;
   author?: string;
@@ -53,10 +55,25 @@ createBlog: async (data: {
     },
   });
 
+  const safeDescriptionPl = data.descriptionPl
+    ? sanitizeHtml(data.descriptionPl, {
+        allowedTags: [
+          "h1", "h2", "h3", "h4", "h5", "h6",
+          "p", "b", "i", "strong", "em", "u", "a", "ul", "ol", "li", "br", "img"
+        ],
+        allowedAttributes: {
+          a: ["href", "target"],
+          img: ["src", "alt"]
+        },
+      })
+    : null;
+
   return await prisma.blog.create({
     data: {
       title: data.title,
+      titlePl: data.titlePl || null,
       description: safeDescription,
+      descriptionPl: safeDescriptionPl,
       image: data.image,
       categoryId: data.categoryId,
       author: data.author,
@@ -116,7 +133,9 @@ createBlog: async (data: {
 
 updateBlog: async (id: number, data: {
     title?: string;
+    titlePl?: string | null;
     description?: string;
+    descriptionPl?: string | null;
     image?: string | null;
     categoryId?: number;
     author?: string;
@@ -134,11 +153,29 @@ updateBlog: async (id: number, data: {
       },
     });
 
+    const safeDescriptionPl = data.descriptionPl !== undefined
+      ? (data.descriptionPl
+          ? sanitizeHtml(data.descriptionPl, {
+              allowedTags: [
+                "h1", "h2", "h3", "h4", "h5", "h6",
+                "p", "b", "i", "strong", "em", "u",
+                "a", "ul", "ol", "li", "br", "img"
+              ],
+              allowedAttributes: {
+                a: ["href", "target"],
+                img: ["src", "alt"]
+              },
+            })
+          : null)
+      : undefined;
+
     return await prisma.blog.update({
       where: { id },
       data: {
         title: data.title,
+        titlePl: data.titlePl,
         description: safeDescription,
+        descriptionPl: safeDescriptionPl,
         image: data.image,
         categoryId: data.categoryId,
         author: data.author,

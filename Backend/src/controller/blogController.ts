@@ -6,7 +6,7 @@ import { deleteFileFromMinIO } from "../utils/minioStorage";
 export const BlogController = {
   createBlog: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { title, description, categoryId, author, publishedDate, image } = req.body;
+      const { title, titlePl, description, descriptionPl, categoryId, author, publishedDate, image } = req.body;
 
       const category = await BlogDao.findCategoryById(Number(categoryId));
       if (!category) {
@@ -16,7 +16,9 @@ export const BlogController = {
 
       const blog = await BlogDao.createBlog({
         title,
+        titlePl,
         description,
+        descriptionPl,
         image: typeof image === "string" ? image : undefined,
         categoryId: Number(categoryId),
         author,
@@ -95,7 +97,7 @@ export const BlogController = {
   updateBlog: async (req: Request, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
-      const { title, description, categoryId, author, publishedDate, image } = req.body;
+      const { title, titlePl, description, descriptionPl, categoryId, author, publishedDate, image } = req.body;
 
       // 1. Get existing blog
       const existingBlog = await BlogDao.getBlogById(Number(id));
@@ -127,7 +129,9 @@ export const BlogController = {
       // 3. Update blog in DB
       const updatedBlog = await BlogDao.updateBlog(Number(id), {
         title,
+        titlePl,
         description,
+        descriptionPl,
         categoryId: categoryId ? Number(categoryId) : undefined,
         image: image !== undefined ? (typeof image === "string" ? image : undefined) : existingBlog.image,
         publishedDate,

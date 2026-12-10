@@ -44,8 +44,9 @@ export default function ProductCard({
   className = "",
   onInquire,
 }: ProductCardProps) {
-  const { t } = useLanguage();
-  const title = prod?.title || prod?.name || t.productCard.titleFallback;
+  const { language, t } = useLanguage();
+  const rawTitle = (language === "pl" && (prod as any)?.titlePl) ? (prod as any).titlePl : (prod?.title || prod?.name);
+  const title = rawTitle || t.productCard.titleFallback;
 
   const brand =
     prod?.badge ||

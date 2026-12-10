@@ -35,6 +35,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { createBlog, updateBlog } from "../../store/slices/blogSlice";
 import { fetchCategories } from "../../store/slices/categorySlice";
 import { uploadService } from "../../services/api";
+import { translateEnToPl } from "../../utils/translateEnToPl";
 import type { RootState, AppDispatch } from "../../store/store";
 
 const TITLE_LIMIT = 150;
@@ -88,10 +89,12 @@ const BlogForm: React.FC = () => {
 
       form.setFieldsValue({
         title: blog.title,
+        titlePl: blog.titlePl || "",
         author: blog.author || "",
         publishedDate: initialDate,
         categoryId,
         description: blog.description,
+        descriptionPl: blog.descriptionPl || "",
       });
 
       setFormValues({
@@ -190,13 +193,23 @@ const BlogForm: React.FC = () => {
       return;
     }
 
+    const cleanDescriptionPl = values.descriptionPl
+      ? values.descriptionPl.replace(/<(.|\n)*?>/g, "").trim()
+      : "";
+    if (!cleanDescriptionPl) {
+      message.error("Please enter the Polish article description content");
+      return;
+    }
+
     setIsSubmitting(true);
     const hide = message.loading(isEditing ? "Updating article..." : "Publishing article...", 0);
 
     try {
       const payload = {
         title: values.title.trim(),
+        titlePl: values.titlePl.trim(),
         description: values.description,
+        descriptionPl: values.descriptionPl,
         categoryId: Number(values.categoryId),
         author: values.author ? values.author.trim() : "Eutorria Editorial Team",
         publishedDate: values.publishedDate
@@ -297,7 +310,25 @@ const BlogForm: React.FC = () => {
         form={form}
         layout="vertical"
         onFinish={handleSubmit}
-        onValuesChange={(_, allValues) => setFormValues(allValues)}
+        onValuesChange={(changedValues, allValues) => {
+          setFormValues(allValues);
+          if (changedValues.title !== undefined) {
+            const val = changedValues.title;
+            clearTimeout((window as any).__blogTitlePlTimer);
+            (window as any).__blogTitlePlTimer = setTimeout(async () => {
+              const pl = await translateEnToPl(val);
+              if (pl) form.setFieldValue("titlePl", pl);
+            }, 600);
+          }
+          if (changedValues.description !== undefined) {
+            const plain = String(changedValues.description).replace(/<(.|\n)*?>/g, "").trim();
+            clearTimeout((window as any).__blogDescPlTimer);
+            (window as any).__blogDescPlTimer = setTimeout(async () => {
+              const pl = await translateEnToPl(plain);
+              if (pl) form.setFieldValue("descriptionPl", `<p>${pl}</p>`);
+            }, 700);
+          }
+        }}
         requiredMark={false}
         className="w-full"
       >
@@ -331,13 +362,13 @@ const BlogForm: React.FC = () => {
                 label={
                   <div className="flex items-center justify-between w-full">
                     <span className="font-semibold text-gray-800 text-sm">
-                      Article Title <span className="text-red-500">*</span>
+                      Article Title (English) <span className="text-red-500">*</span>
                     </span>
                     <span className="text-xs text-gray-400">Max {TITLE_LIMIT} chars</span>
                   </div>
                 }
                 rules={[
-                  { required: true, message: "Please enter the article title" },
+                  { required: true, message: "Please enter the English article title" },
                   {
                     max: TITLE_LIMIT,
                     message: `Title cannot exceed ${TITLE_LIMIT} characters.`,
@@ -346,7 +377,35 @@ const BlogForm: React.FC = () => {
                 className="mb-5"
               >
                 <Input
-                  placeholder="e.g. Architectural Hardware Trends in Modern Spaces"
+                  placeholder="e.g. How to choose the right OEM bumper"
+                  size="large"
+                  maxLength={TITLE_LIMIT}
+                  showCount
+                  className="rounded-xl text-base h-12 border-gray-200 hover:border-indigo-400 focus:border-indigo-600 shadow-sm"
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="titlePl"
+                label={
+                  <div className="flex items-center justify-between w-full">
+                    <span className="font-semibold text-gray-800 text-sm">
+                      Article Title (Polish) <span className="text-red-500">*</span>
+                    </span>
+                    <span className="text-xs text-gray-400">Max {TITLE_LIMIT} chars</span>
+                  </div>
+                }
+                rules={[
+                  { required: true, message: "Please enter the Polish article title" },
+                  {
+                    max: TITLE_LIMIT,
+                    message: `Title cannot exceed ${TITLE_LIMIT} characters.`,
+                  },
+                ]}
+                className="mb-5"
+              >
+                <Input
+                  placeholder="np. Jak dobrać odpowiedni zderzak OEM"
                   size="large"
                   maxLength={TITLE_LIMIT}
                   showCount
@@ -426,9 +485,9 @@ const BlogForm: React.FC = () => {
                 label={
                   <div className="flex items-center justify-between w-full mb-1">
                     <span className="font-semibold text-gray-800 text-sm">
-                      Article Content & Story <span className="text-red-500">*</span>
+                      Article Content &amp; Story (English) <span className="text-red-500">*</span>
                     </span>
-                    <span className="text-xs text-gray-400">Rich text format with headings & lists</span>
+                    <span className="text-xs text-gray-400">Rich text format with headings &amp; lists</span>
                   </div>
                 }
                 rules={[
@@ -436,7 +495,38 @@ const BlogForm: React.FC = () => {
                     validator: (_, value) => {
                       const cleanText = value ? value.replace(/<(.|\n)*?>/g, "").trim() : "";
                       if (!cleanText) {
-                        return Promise.reject(new Error("Please enter article body content"));
+                        return Promise.reject(new Error("Please enter English article body content"));
+                      }
+                      return Promise.resolve();
+                    },
+                  },
+                ]}
+                className="mb-6"
+              >
+                <ReactQuill
+                  className="blog-quill"
+                  theme="snow"
+                  modules={quillModules}
+                  placeholder="Write the full English article content here..."
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="descriptionPl"
+                label={
+                  <div className="flex items-center justify-between w-full mb-1">
+                    <span className="font-semibold text-gray-800 text-sm">
+                      Article Content &amp; Story (Polish) <span className="text-red-500">*</span>
+                    </span>
+                    <span className="text-xs text-gray-400">Rich text format with headings &amp; lists</span>
+                  </div>
+                }
+                rules={[
+                  {
+                    validator: (_, value) => {
+                      const cleanText = value ? value.replace(/<(.|\n)*?>/g, "").trim() : "";
+                      if (!cleanText) {
+                        return Promise.reject(new Error("Please enter Polish article body content"));
                       }
                       return Promise.resolve();
                     },
@@ -448,7 +538,7 @@ const BlogForm: React.FC = () => {
                   className="blog-quill"
                   theme="snow"
                   modules={quillModules}
-                  placeholder="Write the full story, industry insights, hardware innovations, and architectural guidelines here..."
+                  placeholder="Wpisz pełną treść artykułu po polsku..."
                 />
               </Form.Item>
             </Card>

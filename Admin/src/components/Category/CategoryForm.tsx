@@ -5,6 +5,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { createCategory, updateCategory } from "../../store/slices/categorySlice";
 import { uploadService } from "../../services/api";
+import { translateEnToPl } from "../../utils/translateEnToPl";
 
 const NAME_LIMIT = 70;
 
@@ -25,7 +26,9 @@ const CategoryForm: React.FC = () => {
     if (category) {
       form.setFieldsValue({
         name: category.name,
+        namePl: category.namePl || "",
         description: category.description || "",
+        descriptionPl: category.descriptionPl || "",
         image: category.image || null,
       });
       if (category.image) {
@@ -94,7 +97,9 @@ const CategoryForm: React.FC = () => {
     try {
       const payload = {
         name: values.name.trim(),
+        namePl: values.namePl ? values.namePl.trim() : null,
         description: values.description ? values.description.trim() : null,
+        descriptionPl: values.descriptionPl ? values.descriptionPl.trim() : null,
         image: imageUrl || form.getFieldValue("image") || null,
       };
 
@@ -103,9 +108,11 @@ const CategoryForm: React.FC = () => {
           updateCategory({
             id: category.id,
             name: payload.name,
+            namePl: payload.namePl,
             description: payload.description,
+            descriptionPl: payload.descriptionPl,
             image: payload.image,
-          })
+          } as any)
         ).unwrap();
         message.success("Category updated successfully");
       } else {
@@ -156,6 +163,24 @@ const CategoryForm: React.FC = () => {
         form={form}
         layout="vertical"
         onFinish={handleSubmit}
+        onValuesChange={(changedValues) => {
+          if (changedValues.name !== undefined) {
+            const val = changedValues.name;
+            clearTimeout((window as any).__catNamePlTimer);
+            (window as any).__catNamePlTimer = setTimeout(async () => {
+              const pl = await translateEnToPl(val);
+              if (pl) form.setFieldValue("namePl", pl);
+            }, 600);
+          }
+          if (changedValues.description !== undefined) {
+            const val = changedValues.description;
+            clearTimeout((window as any).__catDescPlTimer);
+            (window as any).__catDescPlTimer = setTimeout(async () => {
+              const pl = await translateEnToPl(val);
+              if (pl) form.setFieldValue("descriptionPl", pl);
+            }, 600);
+          }
+        }}
         requiredMark={false}
         className="w-full"
       >
@@ -176,11 +201,11 @@ const CategoryForm: React.FC = () => {
                 name="name"
                 label={
                   <span className="font-semibold text-gray-700 text-sm">
-                    Category Name <span className="text-red-500">*</span>
+                    Category Name (English) <span className="text-red-500">*</span>
                   </span>
                 }
                 rules={[
-                  { required: true, message: "Please enter category name" },
+                  { required: true, message: "Please enter English category name" },
                   {
                     max: NAME_LIMIT,
                     message: `Category name cannot exceed ${NAME_LIMIT} characters.`,
@@ -189,7 +214,32 @@ const CategoryForm: React.FC = () => {
                 className="mb-4"
               >
                 <Input
-                  placeholder="e.g. Industrial Automation, Robotics, Parts"
+                  placeholder="e.g. Bumpers, Headlights, Grilles"
+                  size="large"
+                  maxLength={NAME_LIMIT}
+                  showCount
+                  className="rounded-lg text-base h-12"
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="namePl"
+                label={
+                  <span className="font-semibold text-gray-700 text-sm">
+                    Category Name (Polish) <span className="text-red-500">*</span>
+                  </span>
+                }
+                rules={[
+                  { required: true, message: "Please enter Polish category name" },
+                  {
+                    max: NAME_LIMIT,
+                    message: `Category name cannot exceed ${NAME_LIMIT} characters.`,
+                  },
+                ]}
+                className="mb-4"
+              >
+                <Input
+                  placeholder="np. Zderzaki, Reflektory, Atrapy chłodnicy"
                   size="large"
                   maxLength={NAME_LIMIT}
                   showCount
@@ -201,7 +251,7 @@ const CategoryForm: React.FC = () => {
                 name="description"
                 label={
                   <span className="font-semibold text-gray-700 text-sm">
-                    Category Description
+                    Category Description (English)
                   </span>
                 }
                 className="mb-4"
@@ -210,7 +260,25 @@ const CategoryForm: React.FC = () => {
                   rows={4}
                   maxLength={300}
                   showCount
-                  placeholder="Write a short overview describing this category..."
+                  placeholder="Write a short overview describing this category in English..."
+                  className="rounded-lg text-base"
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="descriptionPl"
+                label={
+                  <span className="font-semibold text-gray-700 text-sm">
+                    Category Description (Polish)
+                  </span>
+                }
+                className="mb-4"
+              >
+                <Input.TextArea
+                  rows={4}
+                  maxLength={300}
+                  showCount
+                  placeholder="Wpisz krótki opis kategorii po polsku..."
                   className="rounded-lg text-base"
                 />
               </Form.Item>

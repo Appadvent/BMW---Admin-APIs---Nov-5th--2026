@@ -22,6 +22,23 @@ function toOptionalTrimmedString(val: unknown): string | null {
   return s ? s : null;
 }
 
+async function translateBulkText(text: string, sl: "en" | "pl", tl: "en" | "pl"): Promise<string> {
+  const trimmed = text?.trim();
+  if (!trimmed) return "";
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(trimmed)}`;
+    const res = await fetch(url);
+    if (!res.ok) return "";
+    const data: any = await res.json();
+    if (Array.isArray(data?.[0])) {
+      return data[0].map((c: any) => c?.[0] || "").join("");
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
+
 function parseOptionalPositiveInt(val: unknown, fieldName: string): {
   provided: boolean;
   value: number | null;
@@ -86,7 +103,9 @@ export const ProductController = {
     try {
       const {
         title,
+        titlePl,
         description,
+        descriptionPl,
         image,
         brochure,
         categoryId,
@@ -143,7 +162,9 @@ export const ProductController = {
 
       const product = await ProductDao.createProduct({
         title,
+        titlePl: typeof titlePl === "string" && titlePl.trim() ? titlePl.trim() : null,
         description,
+        descriptionPl: typeof descriptionPl === "string" && descriptionPl.trim() ? descriptionPl.trim() : null,
         image: typeof image === "string" ? image : undefined,
         brochure: typeof brochure === "string" ? brochure : undefined,
         tag: typeof tag === "string" && tag.trim() ? tag.trim() : null,
@@ -276,7 +297,9 @@ export const ProductController = {
 
       const {
         title,
+        titlePl,
         description,
+        descriptionPl,
         image,
         brochure,
         categoryId,
@@ -356,7 +379,9 @@ export const ProductController = {
 
       const updatedProduct = await ProductDao.updateProduct(Number(id), {
         title,
+        titlePl: titlePl !== undefined ? (titlePl ? String(titlePl).trim() : null) : (existingProduct as any).titlePl,
         description,
+        descriptionPl: descriptionPl !== undefined ? (descriptionPl ? String(descriptionPl).trim() : null) : (existingProduct as any).descriptionPl,
         image: image !== undefined ? (typeof image === "string" ? image : undefined) : existingProduct.image,
         brochure: brochure !== undefined ? (typeof brochure === "string" ? brochure : undefined) : existingProduct.brochure,
         tag: tag !== undefined ? (tag ? String(tag).trim() : null) : (existingProduct as any).tag,
@@ -458,8 +483,11 @@ export const ProductController = {
         {
           id: "",
           title: "BMW G20 M-Sport Front Bumper Assembly [OEM 51118069362]",
+          titlePl: "Kompletny zderzak przedni BMW G20 M-Sport [OEM 51118069362]",
           description:
             "Complete front bumper assembly for BMW 3 Series G20 with PDC sensor mounts and kidney grille provisions.",
+          descriptionPl:
+            "Kompletny przedni zderzak do BMW serii 3 G20 z mocowaniami czujników PDC i miejscem na atrapę chłodnicy.",
           categoryId: firstCatId,
           make: "BMW",
           model: "3 Series (G20)",
@@ -477,8 +505,11 @@ export const ProductController = {
         {
           id: "",
           title: "Toyota Camry (2018-2020) LED Headlight [OEM 81150-06E60]",
+          titlePl: "Reflektor LED Toyota Camry (2018-2020) [OEM 81150-06E60]",
           description:
             "Full LED headlight assembly for Toyota Camry with integrated DRL and AFS support.",
+          descriptionPl:
+            "Kompletny reflektor Full LED do Toyota Camry ze zintegrowanymi światłami dziennymi DRL i obsługą AFS.",
           categoryId: firstCatId,
           make: "TOYOTA",
           model: "Camry",
@@ -533,7 +564,9 @@ export const ProductController = {
       const exportRows = products.map((p: any) => ({
         id: p.id,
         title: p.title ?? "",
+        titlePl: p.titlePl ?? "",
         description: p.description ?? "",
+        descriptionPl: p.descriptionPl ?? "",
         categoryId: p.categoryId ?? "",
         make: p.make ?? "",
         model: p.model ?? "",
@@ -718,10 +751,29 @@ export const ProductController = {
             continue;
           }
 
+          let finalTitle = rawTitle;
+          let finalTitlePl = toOptionalTrimmedString(values.titlePl) || "";
+          let finalDesc = toOptionalTrimmedString(values.description) || "";
+          let finalDescPl = toOptionalTrimmedString(values.descriptionPl) || "";
+
+          if (finalTitle && !finalTitlePl) {
+            finalTitlePl = (await translateBulkText(finalTitle, "en", "pl")) || finalTitle;
+          } else if (finalTitlePl && !finalTitle) {
+            finalTitle = (await translateBulkText(finalTitlePl, "pl", "en")) || finalTitlePl;
+          }
+
+          if (finalDesc && !finalDescPl) {
+            finalDescPl = (await translateBulkText(finalDesc, "en", "pl")) || finalDesc;
+          } else if (finalDescPl && !finalDesc) {
+            finalDesc = (await translateBulkText(finalDescPl, "pl", "en")) || finalDescPl;
+          }
+
           const candidatePayload = {
             id: parsedId.value,
-            title: rawTitle,
-            description: toOptionalTrimmedString(values.description) || "",
+            title: finalTitle,
+            titlePl: finalTitlePl || null,
+            description: finalDesc,
+            descriptionPl: finalDescPl || null,
             categoryId: resolvedCategoryId,
             subcategoryId: resolvedSubcategoryId,
             make: toOptionalTrimmedString(values.make),
@@ -786,6 +838,14 @@ export const ProductController = {
             }
             if (candidatePayload.description !== existing.description.trim()) {
               updateData.description = candidatePayload.description;
+              hasChanges = true;
+            }
+            if (candidatePayload.titlePl !== ((existing as any).titlePl ?? null)) {
+              updateData.titlePl = candidatePayload.titlePl;
+              hasChanges = true;
+            }
+            if (candidatePayload.descriptionPl !== ((existing as any).descriptionPl ?? null)) {
+              updateData.descriptionPl = candidatePayload.descriptionPl;
               hasChanges = true;
             }
 

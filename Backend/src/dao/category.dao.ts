@@ -3,7 +3,9 @@ import prisma from "../config/db.config";
 export const CategoryDao = {
   createCategory: async (data: {
     name: string;
+    namePl?: string | null;
     description?: string | null;
+    descriptionPl?: string | null;
     image?: string | null;
   }) => {
     return await prisma.category.create({ data });
@@ -81,7 +83,9 @@ export const CategoryDao = {
     id: number,
     data: {
       name?: string;
+      namePl?: string | null;
       description?: string | null;
+      descriptionPl?: string | null;
       image?: string | null;
     }
   ) => {

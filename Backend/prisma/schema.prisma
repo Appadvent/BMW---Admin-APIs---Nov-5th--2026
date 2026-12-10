@@ -42,7 +42,9 @@ model AdminUser {
 model Product {
   id             Int             @id @default(autoincrement())
   title          String          @unique
+  titlePl        String?
   description    String
+  descriptionPl  String?
   image          String?
   brochure       String?
   tag            String?
@@ -96,7 +98,9 @@ model Specification {
 model Category {
   id            Int           @id @default(autoincrement())
   name          String        @unique
+  namePl        String?
   description   String?
+  descriptionPl String?
   image         String?
   subcategories Subcategory[]
   products      Product[]
@@ -125,7 +129,9 @@ model Subcategory {
 model Blog {
   id            Int       @id @default(autoincrement())
   title         String
+  titlePl       String?
   description   String
+  descriptionPl String?
   image         String?
   categoryId    Int?
   author        String?

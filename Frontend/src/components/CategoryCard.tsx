@@ -13,7 +13,9 @@ interface CategoryCardProps {
 }
 
 export default function CategoryCard({ cat, idx = 0, className = "", onClick, href, productCount }: CategoryCardProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const catName = (language === "pl" && cat?.namePl) ? cat.namePl : (cat?.name || cat?.title || t.categoryCard.categoryNameFallback);
+  const catDesc = (language === "pl" && cat?.descriptionPl) ? cat.descriptionPl : (cat?.description || t.categoryCard.descriptionFallback);
   const content = (
     <>
       <div className="h-[190px] overflow-hidden w-full relative shrink-0 bg-[#0E1524] flex items-center justify-center">
@@ -44,10 +46,10 @@ export default function CategoryCard({ cat, idx = 0, className = "", onClick, hr
             )}
           </div>
           <h3 className="text-white font-bold text-[18px] mb-2 group-hover:text-[#00C2CB] transition-colors">
-            {cat?.name || cat?.title || t.categoryCard.categoryNameFallback}
+            {catName}
           </h3>
           <p className="text-slate-400 text-[13px] leading-relaxed line-clamp-2 mb-4">
-            {cat?.description || t.categoryCard.descriptionFallback}
+            {catDesc}
           </p>
         </div>
         <p className="text-[#00C2CB] text-[13px] font-bold flex items-center gap-1.5 mt-auto group-hover:translate-x-1 transition-all">
