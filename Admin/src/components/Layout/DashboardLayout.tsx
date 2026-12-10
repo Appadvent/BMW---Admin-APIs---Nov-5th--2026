@@ -84,11 +84,11 @@ const DashboardLayout: React.FC = () => {
                   icon: <MessageSquare size={18} />,
                   label: 'Queries',
                 },
-                {
-                  key: '/dashboard/testimonials',
-                  icon: <Quote size={18} />,
-                  label: 'Testimonials',
-                },
+                // {
+                //   key: '/dashboard/testimonials',
+                //   icon: <Quote size={18} />,
+                //   label: 'Testimonials',
+                // },
                 // {
                 //   key: '/dashboard/banners',
                 //   icon: <Sliders size={18} />,

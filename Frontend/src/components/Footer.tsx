@@ -143,7 +143,7 @@ export default function Footer() {
             <div className="flex items-center gap-6 text-[14px] text-[#6F7175] font-regular">
               <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">{t.footer.privacyPolicy}</Link>
               <Link href="/terms-of-service" className="hover:text-slate-300 transition-colors">{t.footer.termsOfService}</Link>
-              <Link href="/cookie-settings" className="hover:text-slate-300 transition-colors">{t.footer.cookieSettings}</Link>
+              {/* <Link href="/cookie-settings" className="hover:text-slate-300 transition-colors">{t.footer.cookieSettings}</Link> */}
             </div>
           </div>
         </div>

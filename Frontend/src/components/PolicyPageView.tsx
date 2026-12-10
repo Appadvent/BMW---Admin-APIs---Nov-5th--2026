@@ -19,7 +19,9 @@ export default function PolicyPageView({
   const { language, t } = useLanguage();
   const [pageData, setPageData] = useState<{
     title: string;
+    titlePl?: string | null;
     content: string;
+    contentPl?: string | null;
     updatedAt?: string;
   } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,8 +55,12 @@ export default function PolicyPageView({
     fetchPageContent();
   }, [expectedTypes]);
 
-  const displayTitle = pageData?.title || fallbackTitle;
-  const displayContent = pageData?.content || "";
+  const displayTitle =
+    (language === "pl" && pageData?.titlePl ? pageData.titlePl : pageData?.title) ||
+    fallbackTitle;
+  const displayContent =
+    (language === "pl" && pageData?.contentPl ? pageData.contentPl : pageData?.content) ||
+    "";
   const lastUpdated = pageData?.updatedAt
     ? new Date(pageData.updatedAt).toLocaleDateString(language === "pl" ? "pl-PL" : "en-US", {
       year: "numeric",
