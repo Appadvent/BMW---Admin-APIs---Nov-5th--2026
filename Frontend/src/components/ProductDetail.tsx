@@ -24,7 +24,7 @@ interface FeatureItem {
 }
 
 export default function ProductDetail() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const params = useParams();
   const dispatch = useAppDispatch();
   const productId = params?.id as string;
@@ -96,7 +96,7 @@ export default function ProductDetail() {
   const regionalSpec = getSpec('specification', 'EU - to be confirmed');
   const modelSeries = getSpec('series', '3 Series');
 
-  const title = currentProduct?.title || 'BMW 3 Series G20 Front Bumper';
+  const title = (language === "pl" && (currentProduct as any)?.titlePl) ? (currentProduct as any).titlePl : (currentProduct?.title || 'BMW 3 Series G20 Front Bumper');
   const categoryBadge = currentProduct?.badge || `${make.toUpperCase()} · BUMPERS`;
 
   const getWhatsAppLink = () => {

@@ -35,6 +35,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { createBlog, updateBlog } from "../../store/slices/blogSlice";
 import { fetchCategories } from "../../store/slices/categorySlice";
 import { uploadService } from "../../services/api";
+import { translateEnToPl } from "../../utils/translateEnToPl";
 import type { RootState, AppDispatch } from "../../store/store";
 
 const TITLE_LIMIT = 150;
@@ -309,7 +310,25 @@ const BlogForm: React.FC = () => {
         form={form}
         layout="vertical"
         onFinish={handleSubmit}
-        onValuesChange={(_, allValues) => setFormValues(allValues)}
+        onValuesChange={(changedValues, allValues) => {
+          setFormValues(allValues);
+          if (changedValues.title !== undefined) {
+            const val = changedValues.title;
+            clearTimeout((window as any).__blogTitlePlTimer);
+            (window as any).__blogTitlePlTimer = setTimeout(async () => {
+              const pl = await translateEnToPl(val);
+              if (pl) form.setFieldValue("titlePl", pl);
+            }, 600);
+          }
+          if (changedValues.description !== undefined) {
+            const plain = String(changedValues.description).replace(/<(.|\n)*?>/g, "").trim();
+            clearTimeout((window as any).__blogDescPlTimer);
+            (window as any).__blogDescPlTimer = setTimeout(async () => {
+              const pl = await translateEnToPl(plain);
+              if (pl) form.setFieldValue("descriptionPl", `<p>${pl}</p>`);
+            }, 700);
+          }
+        }}
         requiredMark={false}
         className="w-full"
       >

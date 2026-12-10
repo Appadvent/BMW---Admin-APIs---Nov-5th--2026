@@ -38,7 +38,7 @@ const ALL_BUMPER_SPECS = [
 // Curated automotive parts catalogue ensuring every filter combination returns matching parts
 // Matching Figma Frame 169:1136, BMW parts, Mercedes-Benz parts, and Rangerover parts frames
 function ProductsContent() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -312,6 +312,8 @@ function ProductsContent() {
         return {
           id: p.id || p._id || `db-${idx}`,
           title: p.title || p.name || 'Automotive Replacement Part',
+          titlePl: p.titlePl || null,
+          descriptionPl: p.descriptionPl || null,
           badge: p.make?.toUpperCase() || (p.tag ? p.tag.toUpperCase() : 'OEM'),
           make: p.make || '',
           version: modelValue || 'Universal / Specific Series',
@@ -1188,7 +1190,7 @@ function ProductsContent() {
                             href={`/products/${prod.id || idx + 1}`}
                             className="hover:text-[#00C2CB] transition-colors cursor-pointer"
                           >
-                            {prod.title}
+                            {(language === 'pl' && (prod as any).titlePl) ? (prod as any).titlePl : prod.title}
                           </Link>
                         </h4>
                         <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-3 text-xs text-slate-500 mb-4 max-w-lg">

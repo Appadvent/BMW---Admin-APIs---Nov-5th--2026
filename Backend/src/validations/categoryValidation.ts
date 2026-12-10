@@ -7,9 +7,11 @@ export const createCategory = Joi.object({
     "string.empty": "Category name is required",
     "any.required": "Category name is required",
   }),
+  namePl: Joi.string().trim().optional().allow(null, ""),
   description: Joi.string().optional().allow(null, "").example("Industrial robotics and automated machinery").messages({
     "string.base": "Description must be a valid string",
   }),
+  descriptionPl: Joi.string().optional().allow(null, ""),
   image: Joi.string().uri().optional().allow(null, "").example("https://minioapi.appadvent.in/i-mag/categories/category.jpg").messages({
     "string.uri": "Category image must be a valid URL",
   }),
@@ -33,9 +35,11 @@ export const updateCategory = Joi.object({
   name: Joi.string().trim().min(2).optional().example("Health").messages({
     "string.empty": "Category name cannot be empty",
   }),
+  namePl: Joi.string().trim().optional().allow(null, ""),
   description: Joi.string().optional().allow(null, "").example("Updated category description").messages({
     "string.base": "Description must be a valid string",
   }),
+  descriptionPl: Joi.string().optional().allow(null, ""),
   image: Joi.string().uri().optional().allow(null, "").example("https://minioapi.appadvent.in/i-mag/categories/category.jpg").messages({
     "string.uri": "Category image must be a valid URL",
   }),

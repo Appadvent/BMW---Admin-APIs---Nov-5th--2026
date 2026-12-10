@@ -434,7 +434,7 @@ export default function HomePage() {
 
   const dynamicCategories = (categories && Array.isArray(categories) ? categories : []).map((cat: any, idx: number) => ({
     id: cat.id,
-    name: cat.name || cat.title || "Category",
+    name: (language === "pl" && cat.namePl) ? cat.namePl : (cat.name || cat.title || "Category"),
     href: `/products?categoryId=${cat.id}`,
     image: cat.image || defaultCategoryImages[idx % defaultCategoryImages.length],
   }));
@@ -821,7 +821,7 @@ export default function HomePage() {
               const findSpec = (keyword: string) =>
                 specs.find((s: any) => s.name?.toLowerCase().includes(keyword))?.value;
 
-              const title = p.title || p.name || 'Automotive Replacement Part';
+              const title = (language === "pl" && p.titlePl) ? p.titlePl : (p.title || p.name || 'Automotive Replacement Part');
               const badge = p.make?.toUpperCase() || (p.tag ? p.tag.toUpperCase() : 'OEM');
               const vehicle = p.model || findSpec('model') || findSpec('version') || 'OEM Specification';
               const number = p.oemNumber || findSpec('oem') || findSpec('number') || 'OEM: Available';
