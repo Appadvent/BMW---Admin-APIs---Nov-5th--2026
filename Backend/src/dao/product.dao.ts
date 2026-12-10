@@ -3,7 +3,9 @@ import prisma from "../config/db.config";
 export const ProductDao = {
   createProduct: async (data: {
     title: string;
+    titlePl?: string | null;
     description: string;
+    descriptionPl?: string | null;
     image?: string | null;
     brochure?: string | null;
     tag?: string | null;
@@ -229,7 +231,9 @@ export const ProductDao = {
     id: number,
     data: {
       title?: string;
+      titlePl?: string | null;
       description?: string;
+      descriptionPl?: string | null;
       image?: string | null;
       brochure?: string | null;
       tag?: string | null;
@@ -365,7 +369,9 @@ export const ProductDao = {
       select: {
         id: true,
         title: true,
+        titlePl: true,
         description: true,
+        descriptionPl: true,
         image: true,
         brochure: true,
         tag: true,
@@ -391,7 +397,9 @@ export const ProductDao = {
     id: number,
     data: {
       title?: string;
+      titlePl?: string | null;
       description?: string;
+      descriptionPl?: string | null;
       image?: string | null;
       brochure?: string | null;
       tag?: string | null;

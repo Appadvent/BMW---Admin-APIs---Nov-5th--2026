@@ -840,11 +840,11 @@ export const ProductController = {
               updateData.description = candidatePayload.description;
               hasChanges = true;
             }
-            if (candidatePayload.titlePl !== ((existing as any).titlePl ?? null)) {
+            if (candidatePayload.titlePl !== (existing.titlePl ?? null)) {
               updateData.titlePl = candidatePayload.titlePl;
               hasChanges = true;
             }
-            if (candidatePayload.descriptionPl !== ((existing as any).descriptionPl ?? null)) {
+            if (candidatePayload.descriptionPl !== (existing.descriptionPl ?? null)) {
               updateData.descriptionPl = candidatePayload.descriptionPl;
               hasChanges = true;
             }
@@ -938,7 +938,9 @@ export const ProductController = {
           } else {
             const createdProduct = await ProductDao.createProduct({
               title: candidatePayload.title,
+              titlePl: candidatePayload.titlePl,
               description: candidatePayload.description,
+              descriptionPl: candidatePayload.descriptionPl,
               image: candidatePayload.image,
               brochure: candidatePayload.brochure,
               tag: candidatePayload.tag,
@@ -958,7 +960,9 @@ export const ProductController = {
             const snapshotEntry = {
               id: createdProduct.id,
               title: createdProduct.title,
+              titlePl: (createdProduct as any).titlePl ?? null,
               description: createdProduct.description,
+              descriptionPl: (createdProduct as any).descriptionPl ?? null,
               image: createdProduct.image ?? null,
               brochure: createdProduct.brochure ?? null,
               tag: createdProduct.tag ?? null,
