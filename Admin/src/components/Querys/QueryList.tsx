@@ -488,22 +488,20 @@ const QueryList: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFilterType("all")}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                  filterType === "all"
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-500 hover:text-gray-800"
-                }`}
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${filterType === "all"
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-500 hover:text-gray-800"
+                  }`}
               >
                 All ({queries?.length || 0})
               </button>
               <button
                 type="button"
                 onClick={() => setFilterType("inquiry")}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                  filterType === "inquiry"
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-gray-600 hover:text-indigo-600"
-                }`}
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${filterType === "inquiry"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-gray-600 hover:text-indigo-600"
+                  }`}
               >
                 <Sparkles size={13} />
                 Inquiries ({
@@ -517,11 +515,10 @@ const QueryList: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFilterType("contact")}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                  filterType === "contact"
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-500 hover:text-gray-800"
-                }`}
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${filterType === "contact"
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-gray-500 hover:text-gray-800"
+                  }`}
               >
                 General Contact ({
                   queries?.filter(
@@ -545,7 +542,7 @@ const QueryList: React.FC = () => {
             dataSource={queries.filter((q) => {
               if (filterType === "all") return true;
               const isPartsInq = (q.services && q.services.toLowerCase().includes("inquiry")) ||
-                                 (q.message && q.message.includes("Vehicle:"));
+                (q.message && q.message.includes("Vehicle:"));
               return filterType === "inquiry" ? isPartsInq : !isPartsInq;
             })}
             rowKey="id"
@@ -751,20 +748,44 @@ const QueryList: React.FC = () => {
                             <span className="font-semibold text-gray-800">{countryVal}</span>
                           </div>
                         )}
-                        {yearVal && (
-                          <div>
-                            <span className="text-gray-400 block text-[11px]">Model Year</span>
-                            <span className="font-semibold text-gray-800">{yearVal}</span>
-                          </div>
-                        )}
+
                         {vinVal && (
-                          <div className="col-span-2">
+                          <div className="col-span-1">
                             <span className="text-gray-400 block text-[11px]">
                               VIN Number (Confidential Verification)
                             </span>
                             <span className="font-mono font-semibold text-gray-800 bg-white px-2 py-1 rounded border border-gray-200 inline-block mt-0.5">
                               {vinVal}
                             </span>
+                          </div>
+                        )}
+                        {(() => {
+                          const rawImg = (selectedQuery as any)?.image;
+                          const msgMatch = selectedQuery?.message?.match(/Attachment:\s*[^\n(]*\(\s*(https?:\/\/[^\s)]+)\s*\)/i);
+                          const attachmentUrl = rawImg || (msgMatch ? msgMatch[1] : null);
+                          if (!attachmentUrl) return null;
+                          return (
+                            <div className="row-span-1">
+                              <span className="text-gray-400 block text-[11px] mb-1">Uploaded Attachment</span>
+                              <a
+                                href={attachmentUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block rounded-lg overflow-hidden border border-gray-200 bg-white p-1 hover:border-indigo-400 transition-colors"
+                              >
+                                <img
+                                  src={attachmentUrl}
+                                  alt="Customer attachment"
+                                  className="h-24 w-auto rounded object-contain"
+                                />
+                              </a>
+                            </div>
+                          );
+                        })()}
+                        {yearVal && (
+                          <div>
+                            <span className="text-gray-400 block text-[11px]">Model Year</span>
+                            <span className="font-semibold text-gray-800">{yearVal}</span>
                           </div>
                         )}
                       </div>

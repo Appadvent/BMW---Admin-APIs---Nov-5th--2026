@@ -595,13 +595,7 @@ export default function HomePage() {
             <div className="flex items-center">
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab("vin");
-                  const widget = document.getElementById("vehicle-search-widget");
-                  if (widget) {
-                    widget.scrollIntoView({ behavior: "smooth" });
-                  }
-                }}
+                onClick={() => router.push("/vin-verification")}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#0C1524]/80 hover:bg-[#142034] border border-[#23354E] text-[#D1DCE8] hover:text-white text-sm font-medium transition-all backdrop-blur-sm cursor-pointer"
               >
                 <Scan size={16} className="text-[#8A9EB5]" />
