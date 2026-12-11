@@ -29,6 +29,7 @@ model Contact {
   vin       String?
   oemNumber String?
   year      String?
+  image     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

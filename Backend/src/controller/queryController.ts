@@ -5,9 +5,9 @@ import { RESPONSE_MESSAGES } from "../constants/response";
 const queryController = {
     contactUs: async (req: Request, res: Response): Promise<void> => {
         try {
-            const { name, email, message, services, service, category, phone, carModel, vin, oemNumber, year } = req.body;
+            const { name, email, message, services, service, category, phone, carModel, vin, oemNumber, year, image } = req.body;
             const finalServices = services || service || category || "";
-            const result = await QueryDao.createQuery(name, email, message, finalServices, phone, carModel, vin, oemNumber, year);
+            const result = await QueryDao.createQuery(name, email, message, finalServices, phone, carModel, vin, oemNumber, year, image);
             res.status(200).json(RESPONSE_MESSAGES.SUCCESS.CONTACT_US({
                 result
             }))
