@@ -14,7 +14,6 @@ import {
   Popconfirm,
   Empty,
   Avatar,
-  Divider,
 } from "antd";
 import {
   Eye,
@@ -23,18 +22,12 @@ import {
   Trash2,
   Phone,
   MessageSquare,
-  Calendar,
   Send,
-  User,
   Copy,
   Check,
   RefreshCw,
-  ExternalLink,
-  HelpCircle,
-  Inbox,
   Clock,
   Sparkles,
-  Layers,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
