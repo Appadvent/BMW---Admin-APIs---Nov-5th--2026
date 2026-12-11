@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ShieldCheck, ChevronDown, CheckCircle, AlertCircle } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { sendContact, resetContactState } from "@/redux/Slice/contactSlice";
@@ -15,6 +15,18 @@ export default function VinVerificationPage() {
   const [vin, setVin] = useState("");
   const [oemNumber, setOemNumber] = useState("");
   const [vehicleMake, setVehicleMake] = useState("");
+  const [makeDropdownOpen, setMakeDropdownOpen] = useState(false);
+  const makeDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (makeDropdownRef.current && !makeDropdownRef.current.contains(e.target as Node)) {
+        setMakeDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [error, setError] = useState("");
 
@@ -54,9 +66,8 @@ export default function VinVerificationPage() {
           vin: vin.trim(),
           oemNumber: oemNumber.trim() || undefined,
           image: uploadedImageUrl,
-          message: `VIN: ${vin.trim()}${oemNumber ? ` | OEM: ${oemNumber.trim()}` : ""}${
-            uploadedFile ? ` | File: ${uploadedFile.name}` : ""
-          }`,
+          message: `VIN: ${vin.trim()}${oemNumber ? ` | OEM: ${oemNumber.trim()}` : ""}${uploadedFile ? ` | File: ${uploadedFile.name}` : ""
+            }`,
         } as any)
       ).unwrap();
 
@@ -77,7 +88,7 @@ export default function VinVerificationPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#081516] text-white flex items-center py-16 sm:py-24">
+    <main className="min-h-screen bg-[#142122] text-white flex items-center py-16 sm:py-24">
       <div className="max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column */}
@@ -85,7 +96,7 @@ export default function VinVerificationPage() {
             <span className="block text-[11px] font-semibold tracking-[0.22em] text-[#9CA2A2] uppercase">
               {isPl ? "WERYFIKACJA POJAZDU" : "VEHICLE VERIFICATION"}
             </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-light text-white tracking-tight leading-[1.12]">
+            <h1 className="text-54 sm:text-54 lg:text-[54px] font-light text-white tracking-tight leading-[1.12]">
               {isPl
                 ? "Znajdź właściwą część po numerze VIN"
                 : "Find the right part using VIN"}
@@ -99,10 +110,10 @@ export default function VinVerificationPage() {
             <div className="pt-4 flex items-start gap-3">
               <ShieldCheck size={18} className="text-[#10B981] shrink-0 mt-0.5" />
               <div>
-                <p className="text-[13px] font-semibold text-white">
+                <p className="text-[16px] font-bold text-white">
                   {isPl ? "Bezpieczne wykorzystanie danych" : "Secure data usage"}
                 </p>
-                <p className="text-[12px] text-[#7A8A91] mt-0.5">
+                <p className="text-[14px] font-regular text-[#7A8A91] mt-0.5">
                   {isPl
                     ? "Numer VIN zostanie użyty wyłącznie do identyfikacji pojazdu i obsługi zapytania."
                     : "The VIN number will be used only to identify the vehicle and process the inquiry."}
@@ -173,24 +184,51 @@ export default function VinVerificationPage() {
                   <label className="block text-[10px] font-bold tracking-[0.08em] text-[#4B5563] uppercase mb-1.5">
                     {isPl ? "MARKA POJAZDU (OPCJONALNIE)" : "VEHICLE MAKE (OPTIONAL)"}
                   </label>
-                  <div className="relative">
-                    <select
-                      value={vehicleMake}
-                      onChange={(e) => setVehicleMake(e.target.value)}
-                      className="w-full appearance-none border border-[#D1D5DB] bg-white px-3.5 py-2.5 pr-9 text-sm text-[#111827] focus:outline-none focus:border-[#00C2CB]"
+                  <div className="relative" ref={makeDropdownRef}>
+                    <button
+                      type="button"
+                      onClick={() => setMakeDropdownOpen((prev) => !prev)}
+                      aria-expanded={makeDropdownOpen}
+                      className="w-full flex items-center justify-between border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:border-[#00C2CB] cursor-pointer"
                     >
-                      <option value="">{isPl ? "Wybierz" : "Select"}</option>
-                      <option value="BMW">BMW</option>
-                      <option value="Mercedes-Benz">Mercedes-Benz</option>
-                      <option value="Audi">Audi</option>
-                      <option value="Range Rover">Range Rover</option>
-                      <option value="Toyota">Toyota</option>
-                      <option value="Porsche">Porsche</option>
-                    </select>
-                    <ChevronDown
-                      size={16}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4B5563] pointer-events-none"
-                    />
+                      <span className={vehicleMake ? "text-[#111827]" : "text-[#6B7280]"}>
+                        {vehicleMake || (isPl ? "Wybierz" : "Select")}
+                      </span>
+                      <ChevronDown
+                        size={16}
+                        className={`text-[#4B5563] transition-transform duration-200 ${makeDropdownOpen ? "rotate-180" : ""
+                          }`}
+                      />
+                    </button>
+
+                    {makeDropdownOpen && (
+                      <div className="absolute left-0 right-0 mt-1 bg-white border border-[#D1D5DB] shadow-lg max-h-52 overflow-y-auto z-50">
+                        {[
+                          { value: "", label: isPl ? "Wybierz" : "Select" },
+                          { value: "BMW", label: "BMW" },
+                          { value: "Mercedes-Benz", label: "Mercedes-Benz" },
+                          { value: "Audi", label: "Audi" },
+                          { value: "Range Rover", label: "Range Rover" },
+                          { value: "Toyota", label: "Toyota" },
+                          { value: "Porsche", label: "Porsche" },
+                        ].map((opt) => (
+                          <button
+                            key={opt.label}
+                            type="button"
+                            onClick={() => {
+                              setVehicleMake(opt.value);
+                              setMakeDropdownOpen(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 text-sm transition-colors cursor-pointer ${vehicleMake === opt.value
+                              ? "bg-[#F3F4F6] text-[#111827] font-semibold"
+                              : "text-[#374151] hover:bg-[#F9FAFB]"
+                              }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -205,8 +243,8 @@ export default function VinVerificationPage() {
                       ? "Wysyłanie..."
                       : "Sending..."
                     : isPl
-                    ? "Wyślij do weryfikacji"
-                    : "Send for verification"}
+                      ? "Wyślij do weryfikacji"
+                      : "Send for verification"}
                 </button>
 
                 {/* Upload image */}
@@ -229,8 +267,8 @@ export default function VinVerificationPage() {
                     {uploadedFile
                       ? uploadedFile.name
                       : isPl
-                      ? "Prześlij zdjęcie"
-                      : "Upload image"}
+                        ? "Prześlij zdjęcie"
+                        : "Upload image"}
                   </label>
                 </div>
               </form>
