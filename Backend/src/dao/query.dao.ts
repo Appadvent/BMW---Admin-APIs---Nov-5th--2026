@@ -10,7 +10,8 @@ export class QueryDao{
         carModel?: string,
         vin?: string,
         oemNumber?: string,
-        year?: string
+        year?: string,
+        image?: string
     ) {
         const data: any = {
             name,
@@ -22,6 +23,7 @@ export class QueryDao{
             vin: vin || null,
             oemNumber: oemNumber || null,
             year: year || null,
+            image: image || null,
         };
         return await prisma.contact.create({ data });
     }

@@ -244,11 +244,10 @@ const PageList: React.FC = () => {
                 type="primary"
                 size="large"
                 disabled={isLimitReached}
-                className={`font-medium flex items-center gap-2 rounded-lg h-11 px-5 transition-all ${
-                  isLimitReached
+                className={`font-medium flex items-center gap-2 rounded-lg h-11 px-5 transition-all ${isLimitReached
                     ? "bg-slate-700/50 text-slate-400 border-none cursor-not-allowed opacity-50 shadow-none hover:bg-slate-700/50 hover:text-slate-400"
                     : "bg-indigo-600 hover:bg-indigo-500 border-none shadow-md shadow-indigo-600/30"
-                }`}
+                  }`}
                 icon={<Plus size={18} />}
                 onClick={handleCreatePage}
               >

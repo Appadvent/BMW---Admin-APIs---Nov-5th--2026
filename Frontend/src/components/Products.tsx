@@ -46,6 +46,7 @@ function ProductsContent() {
   const productSectionRef = useRef<HTMLDivElement>(null);
 
   const urlCategoryId = searchParams.get('categoryId');
+  const urlCategory = searchParams.get('category') || '';
   const urlSearch = searchParams.get('search') || '';
   const urlBrand = searchParams.get('brand') || '';
 
@@ -71,6 +72,18 @@ function ProductsContent() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
+  const sortDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(e.target as Node)) {
+        setSortDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // Enquiry Modal State
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
@@ -661,13 +674,35 @@ function ProductsContent() {
                 <h3 className="text-[16px] font-regular text-white tracking-wide">
                   {t.products.filters}
                 </h3>
-                <button
-                  type="button"
-                  onClick={handleClearAll}
-                  className="text-[12px] text-[#33FDFF] hover:text-[#33FDFF] transition-colors cursor-pointer font-bold"
-                >
-                  {t.products.clearAll}
-                </button>
+                <div className="flex items-center gap-3">
+                  {(selectedBrand !== 'all' ||
+                    selectedModelGen !== 'all' ||
+                    selectedModelYear !== 'all' ||
+                    selectedCategory !== 'all' ||
+                    selectedMountingPosition !== 'all' ||
+                    selectedCondition !== 'all' ||
+                    selectedSpec !== 'all' ||
+                    selectedBumperSpecs.length > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileFilterOpen(false);
+                        setCurrentPage(1);
+                        productSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="text-[12px] bg-[#33FDFF] hover:bg-[#00e5ee] text-[#081516] px-2.5 py-1 rounded font-bold transition-colors cursor-pointer"
+                    >
+                      {language === 'pl' ? 'Zastosuj' : 'Apply'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleClearAll}
+                    className="text-[12px] text-[#33FDFF] hover:text-[#33FDFF] transition-colors cursor-pointer font-bold"
+                  >
+                    {t.products.clearAll}
+                  </button>
+                </div>
               </div>
               <div className="w-full h-[1px] bg-white mt-1 mb-5" />
             </div>
@@ -1063,33 +1098,55 @@ function ProductsContent() {
               {/* Right: Sort & View Toggle */}
               <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 w-full sm:w-auto">
                 {/* Sort Dropdown matching Figma design */}
-                <div className="relative inline-flex items-center cursor-pointer group">
-                  <div className="flex items-center gap-1.5 text-[15px] select-none pointer-events-none">
+                <div className="relative" ref={sortDropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setSortDropdownOpen((prev) => !prev)}
+                    aria-expanded={sortDropdownOpen}
+                    className="flex items-center gap-1.5 text-[13px] sm:text-[15px] select-none cursor-pointer group"
+                  >
                     <span className="text-[#8B939C] font-normal">Sort by:</span>
                     <span className="text-white font-bold">{activeSort}</span>
                     <ChevronDown
-                      size={17}
-                      className="text-white ml-0.5 stroke-[2.5]"
+                      size={16}
+                      className={`text-white ml-0.5 stroke-[2.5] transition-transform duration-200 ${
+                        sortDropdownOpen ? "rotate-180" : ""
+                      }`}
                     />
-                  </div>
-                  <select
-                    value={activeSort}
-                    onChange={(e) => {
-                      setActiveSort(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    className="absolute inset-0 opacity-0 w-full h-full cursor-pointer bg-[#0d1c1e] text-white"
-                  >
-                    <option value="Relevance" className="bg-[#0b1522] text-white">Relevance</option>
-                    <option value="Price: Low to High" className="bg-[#0b1522] text-white">Price: Low to High</option>
-                    <option value="Price: High to Low" className="bg-[#0b1522] text-white">Price: High to Low</option>
-                    <option value="Name: A to Z" className="bg-[#0b1522] text-white">Name: A to Z</option>
-                    <option value="Name: Z to A" className="bg-[#0b1522] text-white">Name: Z to A</option>
-                  </select>
+                  </button>
+
+                  {sortDropdownOpen && (
+                    <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-48 sm:w-52 bg-[#0b1522] border border-[#23354E] rounded-lg shadow-2xl py-1 z-50">
+                      {[
+                        "Relevance",
+                        "Price: Low to High",
+                        "Price: High to Low",
+                        "Name: A to Z",
+                        "Name: Z to A",
+                      ].map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => {
+                            setActiveSort(option);
+                            setCurrentPage(1);
+                            setSortDropdownOpen(false);
+                          }}
+                          className={`w-full text-left px-3.5 py-2 text-[13px] sm:text-sm transition-colors cursor-pointer ${
+                            activeSort === option
+                              ? "bg-[#1E293B] text-white font-semibold"
+                              : "text-[#D1DCE8] hover:bg-[#142034] hover:text-white"
+                          }`}
+                        >
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Grid / List View Toggle */}
-                <div className="flex items-center border border-[#1b2d30] rounded-md overflow-hidden">
+                <div className="hidden sm:flex items-center border border-[#1b2d30] rounded-md overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setViewMode('grid')}

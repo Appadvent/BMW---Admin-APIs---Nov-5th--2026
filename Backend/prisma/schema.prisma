@@ -11,7 +11,9 @@ model Pages {
   id        Int      @id @default(autoincrement())
   type      String   @unique
   title     String
+  titlePl   String?
   content   String
+  contentPl String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -27,6 +29,7 @@ model Contact {
   vin       String?
   oemNumber String?
   year      String?
+  image     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

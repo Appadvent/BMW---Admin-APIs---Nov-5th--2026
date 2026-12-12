@@ -5,6 +5,7 @@ import { ArrowRight, AlertCircle, CheckCircle, Upload } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { sendContact, resetContactState } from '@/redux/Slice/contactSlice';
+import api from '@/utils/api';
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import AnimatedText from "@/components/AnimatedText";
@@ -170,14 +171,11 @@ function SupportInquiryContent() {
           const uploadFormData = new FormData();
           uploadFormData.append("file", uploadedFile);
           uploadFormData.append("folder", "inquiries");
-          const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
-          const res = await fetch(`${apiBase}/api/upload`, {
-            method: "POST",
-            body: uploadFormData,
+          const uploadRes = await api.post("/upload", uploadFormData, {
+            headers: { "Content-Type": "multipart/form-data" },
           });
-          const resData = await res.json();
-          if (resData?.data?.url) {
-            fileAttachmentUrl = resData.data.url;
+          if (uploadRes?.data?.data?.url) {
+            fileAttachmentUrl = uploadRes.data.data.url;
           }
         } catch (uploadErr) {
           console.warn("Attachment upload warning:", uploadErr);
@@ -205,6 +203,7 @@ function SupportInquiryContent() {
       await dispatch(
         sendContact({
           name: formData.name,
+          image: fileAttachmentUrl || undefined,
           email: formData.email,
           phone: formData.phone,
           category: `Parts Inquiry - ${formData.vehicleBrand || 'Automotive'}`,

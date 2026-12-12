@@ -32,22 +32,22 @@ export default function Footer() {
               </h3>
               <ul className="space-y-2 text-[14px] text-[#C9CACC]">
                 <li>
-                  <Link href="/products?category=bumpers" className="hover:text-[#00C2CB] transition-colors">
+                  <Link href="/products?categoryId=37" className="hover:text-[#00C2CB] transition-colors">
                     {t.footer.bumpers}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products?category=headlights" className="hover:text-[#00C2CB] transition-colors">
+                  <Link href="/products?categoryId=39" className="hover:text-[#00C2CB] transition-colors">
                     {t.footer.headlights}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products?category=grilles" className="hover:text-[#00C2CB] transition-colors">
+                  <Link href="/products?categoryId=37" className="hover:text-[#00C2CB] transition-colors">
                     {t.footer.grilles}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/products?category=trims" className="hover:text-[#00C2CB] transition-colors">
+                  <Link href="/products?search=Trim" className="hover:text-[#00C2CB] transition-colors">
                     {t.footer.trimsAndSplitters}
                   </Link>
                 </li>
@@ -109,11 +109,11 @@ export default function Footer() {
                     {t.footer.guides}
                   </Link>
                 </li>
-                <li>
+                {/* <li>
                   <Link href="/admin/login" className="hover:text-[#00C2CB] transition-colors">
                     {t.footer.adminPanel}
                   </Link>
-                </li>
+                </li> */}
               </ul>
             </div>
 
@@ -143,7 +143,7 @@ export default function Footer() {
             <div className="flex items-center gap-6 text-[14px] text-[#6F7175] font-regular">
               <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">{t.footer.privacyPolicy}</Link>
               <Link href="/terms-of-service" className="hover:text-slate-300 transition-colors">{t.footer.termsOfService}</Link>
-              <Link href="/cookie-settings" className="hover:text-slate-300 transition-colors">{t.footer.cookieSettings}</Link>
+              {/* <Link href="/cookie-settings" className="hover:text-slate-300 transition-colors">{t.footer.cookieSettings}</Link> */}
             </div>
           </div>
         </div>

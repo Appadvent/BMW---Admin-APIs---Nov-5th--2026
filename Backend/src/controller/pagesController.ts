@@ -7,7 +7,7 @@ import { PageDao } from "../dao/page.dao";
 const pagesController = {
     createPage: async (req: Request, res: Response): Promise<void> => {
         try {
-            const { title, content, type } = req.body;
+            const { title, titlePl, content, contentPl, type } = req.body;
             // Check if a page with the same type already exists
             // Strictly restrict maximum pages to 3
             const allPages = await PageDao.getPages();
@@ -24,7 +24,7 @@ const pagesController = {
                 res.status(400).json(RESPONSE_MESSAGES.ERROR.PAGE_TYPE_ALREADY_EXISTS);
                 return
             }
-            const page = await PageDao.createPage(title, content, type);
+            const page = await PageDao.createPage(title, content, type, titlePl, contentPl);
             res.status(200).json(RESPONSE_MESSAGES.SUCCESS.CREATE_PAGE({
                 page
             }))
@@ -38,7 +38,7 @@ const pagesController = {
     updatePage: async (req: Request, res: Response): Promise<void> => {
         try {
             const { id } = req.params;
-            const { title, content, type } = req.body;
+            const { title, titlePl, content, contentPl, type } = req.body;
 
             const existPage = await PageDao.findPage(Number(id));
 
@@ -47,8 +47,7 @@ const pagesController = {
                 return
             }
 
-            let updatedData: any = { title, content, type };
-            await PageDao.updatePage(Number(id), updatedData.content, updatedData.title, updatedData.type);
+            await PageDao.updatePage(Number(id), content, title, type, titlePl, contentPl);
             res.status(200).json(RESPONSE_MESSAGES.SUCCESS.PAGE_UPDATED)
 
         } catch (error: any) {
