@@ -58,6 +58,16 @@ export const metadata: Metadata = {
       "Genuine OEM bumpers, shells, headlights, lenses, and housings for BMW, Mercedes-Benz, Audi, Range Rover, and Toyota.",
     images: ["/lampa-i-zderzak-logo.png"],
   },
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
   icons: {
     icon: [
       {
