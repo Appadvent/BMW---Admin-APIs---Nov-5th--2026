@@ -45,22 +45,26 @@ export default function Navber() {
   return (
     <header
       className={`sticky top-0 left-0 right-0 z-[100] w-full transition-all duration-300 bg-[#060B11]/95 backdrop-blur-md border-b border-[#1E293B]/70 ${
-        isScrolled ? "py-2.5 shadow-xl shadow-black/50" : "py-3.5"
+        isScrolled ? "py-2 shadow-xl shadow-black/50" : "py-2.5"
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Authentic Brand Logo matching reference image */}
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Left: Bigger Brand Logo */}
         <Link href="/" className="flex items-center shrink-0 group select-none">
           <img
             src="/lampa-i-zderzak-logo.png"
             alt="LampaIZderzak.pl"
-            className="h-10 sm:h-12 w-auto object-contain transition-transform group-hover:scale-105"
+            className={`w-auto object-contain rounded-xl transition-all duration-300 group-hover:scale-105 ${
+              isScrolled
+                ? "h-12 sm:h-14 lg:h-16"
+                : "h-16 sm:h-20 lg:h-24 xl:h-28"
+            }`}
           />
         </Link>
 
-        {/* Desktop Navigation Links grouped to the right */}
-        <div className="hidden md:flex items-center gap-6">
-          <nav className="flex items-center gap-7 lg:gap-9 text-[14px] font-medium text-white/90">
+        {/* Right: Bold Nav Links with Larger Gap + Language Switcher */}
+        <div className="hidden md:flex items-center gap-6 lg:gap-10 shrink-0">
+          <nav className="flex items-center gap-6 md:gap-8 lg:gap-12 xl:gap-14 text-[14px] lg:text-[15px] font-bold">
             {navLinks.map((link) => {
               const isActive =
                 link.href === "/"
@@ -71,8 +75,8 @@ export default function Navber() {
                 <Link
                   key={link.href + link.name}
                   href={link.href}
-                  className={`transition-colors hover:text-white ${
-                    isActive ? "text-white font-semibold" : "text-[#D1DCE8] hover:text-white"
+                  className={`whitespace-nowrap font-bold transition-colors hover:text-white ${
+                    isActive ? "text-white" : "text-[#D1DCE8]"
                   }`}
                 >
                   {link.name}
@@ -151,14 +155,14 @@ export default function Navber() {
       {/* Mobile Dropdown Menu */}
       {isOpen && (
         <div className="md:hidden bg-[#060B11] border-t border-[#23354E] px-4 pt-4 pb-6 mt-2 space-y-4 shadow-2xl">
-          <nav className="flex flex-col space-y-2 text-sm font-medium text-slate-300">
+          <nav className="flex flex-col space-y-2 text-sm font-bold text-slate-200">
             {navLinks.map((link) => (
               <Link
                 key={link.href + link.name}
                 href={link.href}
                 onClick={() => setIsOpen(false)}
-                className={`py-2 px-3 rounded-lg hover:bg-[#0D1520] hover:text-white transition-colors ${
-                  pathname === link.href ? "bg-[#0D1520] text-white font-bold" : ""
+                className={`py-2 px-3 rounded-lg font-bold hover:bg-[#0D1520] hover:text-white transition-colors ${
+                  pathname === link.href ? "bg-[#0D1520] text-white" : ""
                 }`}
               >
                 {link.name}
