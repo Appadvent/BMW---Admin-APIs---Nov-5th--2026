@@ -133,7 +133,7 @@ const BlogList: React.FC = () => {
           <Avatar size={24} className="bg-indigo-100 text-indigo-700 text-xs font-semibold">
             {author ? author.charAt(0).toUpperCase() : "A"}
           </Avatar>
-          <span className="truncate">{author || "Streamline Team"}</span>
+          <span className="truncate">{author || "LampaIZderzak Team"}</span>
         </div>
       ),
     },

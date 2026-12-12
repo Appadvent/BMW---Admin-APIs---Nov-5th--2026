@@ -12,24 +12,51 @@ import "slick-carousel/slick/slick-theme.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://lampaizderzak.pl").replace(/\/+$/, "");
+
 export const metadata: Metadata = {
-  title: "Automotive OEM Replacement Parts | Bumpers, Headlights, Housings",
-  description: "Catalogue of genuine OEM replacement bumpers, shells, headlights, lenses, and housings for BMW, Mercedes-Benz, Audi, and Range Rover. Guaranteed fitment verification via VIN.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "LampaIZderzak.pl | Automotive OEM Replacement Parts",
+    template: "%s | LampaIZderzak.pl",
+  },
+  description:
+    "Catalogue of genuine OEM replacement bumpers, shells, headlights, lenses, and housings for BMW, Mercedes-Benz, Audi, Range Rover, and Toyota. Guaranteed fitment verification via VIN.",
   keywords: [
+    "LampaIZderzak",
+    "LampaIZderzak.pl",
     "OEM car parts",
     "BMW OEM bumper assembly",
     "BMW headlights LED Xenon",
     "Mercedes lens and housing",
     "Audi OEM replacement parts",
+    "Toyota OEM headlights",
     "VIN verification",
     "automotive body parts OEM",
-    "BMW F10 F30 G20 bumper",
   ],
   openGraph: {
-    title: "Automotive OEM Replacement Parts | Bumpers, Headlights, Housings",
-    description: "Catalogue of genuine OEM replacement bumpers, shells, headlights, lenses, and housings with VIN compatibility verification.",
+    title: "LampaIZderzak.pl | Automotive OEM Replacement Parts",
+    description:
+      "Catalogue of genuine OEM replacement bumpers, shells, headlights, lenses, and housings with VIN compatibility verification.",
+    url: SITE_URL,
+    siteName: "LampaIZderzak.pl",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/lampa-i-zderzak-logo.png",
+        width: 1024,
+        height: 1024,
+        alt: "LampaIZderzak.pl",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LampaIZderzak.pl | Automotive OEM Replacement Parts",
+    description:
+      "Genuine OEM bumpers, shells, headlights, lenses, and housings for BMW, Mercedes-Benz, Audi, Range Rover, and Toyota.",
+    images: ["/lampa-i-zderzak-logo.png"],
   },
   icons: {
     icon: [

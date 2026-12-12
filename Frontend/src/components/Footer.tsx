@@ -129,8 +129,8 @@ export default function Footer() {
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:kontakt@motorium.pl" className="hover:text-[#00C2CB] transition-colors">
-                    kontakt@motorium.pl
+                  <a href="mailto:kontakt@lampaizderzak.pl" className="hover:text-[#00C2CB] transition-colors">
+                    kontakt@lampaizderzak.pl
                   </a>
                 </li>
               </ul>

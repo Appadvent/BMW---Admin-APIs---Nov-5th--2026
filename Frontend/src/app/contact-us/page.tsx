@@ -274,10 +274,10 @@ function ContactUsContent() {
                     {t.contact.emailLabel}
                   </span>
                   <a
-                    href="mailto:kontakt@motorium.pl"
+                    href="mailto:kontakt@lampaizderzak.pl"
                     className="text-[15px] font-normal text-white hover:text-[#33FDFF] transition-colors"
                   >
-                    kontakt@motorium.pl
+                    kontakt@lampaizderzak.pl
                   </a>
                 </div>
 

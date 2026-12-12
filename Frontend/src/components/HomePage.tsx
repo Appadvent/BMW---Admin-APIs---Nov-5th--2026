@@ -110,7 +110,7 @@ export default function HomePage() {
     router.push(`/products?${params.toString()}`);
   };
 
-  // GSAP SCROLLTRIGGER ANIMATIONS (Eutoriia & Black&Blink style)
+  // GSAP SCROLLTRIGGER ANIMATIONS
   useGSAP(
     () => {
       if (typeof window !== "undefined") {

@@ -141,8 +141,8 @@ const QueryList: React.FC = () => {
     emailForm.setFieldsValue({
       email: record.email,
       name: record.name,
-      subject: `Response regarding your inquiry at Streamline`,
-      content: `Hello ${record.name},\n\nThank you for reaching out to Streamline. We have received your inquiry regarding "${record.services || "our solutions"}".\n\n`,
+      subject: `Response regarding your inquiry at LampaIZderzak.pl`,
+      content: `Hello ${record.name},\n\nThank you for reaching out to LampaIZderzak.pl. We have received your inquiry regarding "${record.services || "our automotive parts"}".\n\n`,
     });
     setIsEmailModalVisible(true);
   };
@@ -880,7 +880,7 @@ const QueryList: React.FC = () => {
             rules={[{ required: true, message: "Please enter a subject line" }]}
           >
             <Input
-              placeholder="e.g. Response regarding your inquiry at Streamline"
+              placeholder="e.g. Response regarding your inquiry at LampaIZderzak.pl"
               size="large"
               className="rounded-lg"
             />

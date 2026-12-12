@@ -110,10 +110,10 @@ const BlogForm: React.FC = () => {
     } else {
       form.setFieldsValue({
         publishedDate: dayjs(),
-        author: "Eutorria Editorial Team",
+        author: "LampaIZderzak Editorial Team",
       });
       setFormValues({
-        author: "Eutorria Editorial Team",
+        author: "LampaIZderzak Editorial Team",
       });
     }
   }, [blog, form]);
@@ -211,7 +211,7 @@ const BlogForm: React.FC = () => {
         description: values.description,
         descriptionPl: values.descriptionPl,
         categoryId: Number(values.categoryId),
-        author: values.author ? values.author.trim() : "Eutorria Editorial Team",
+        author: values.author ? values.author.trim() : "LampaIZderzak Editorial Team",
         publishedDate: values.publishedDate
           ? values.publishedDate.toISOString()
           : new Date().toISOString(),

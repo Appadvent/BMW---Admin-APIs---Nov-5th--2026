@@ -24,7 +24,7 @@ export const replyEmail = async (
 ) => {
   const transporter = getMailTransporter();
   const fromAddress =
-    process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER || "ajay@appadvent.com";
+    process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER || "kontakt@lampaizderzak.pl";
 
   const htmlContent = `
   <!DOCTYPE html>
@@ -45,7 +45,7 @@ export const replyEmail = async (
     <body>
       <div class="container">
         <div class="header">
-          <h1>Streamline Support</h1>
+          <h1>LampaIZderzak.pl Support</h1>
         </div>
         <div class="content">
           <p style="margin-top: 0; font-weight: 600; color: #0f172a; font-size: 16px;">Hello,</p>
@@ -54,11 +54,11 @@ export const replyEmail = async (
           </div>
           <p style="margin-bottom: 0; font-size: 14px; color: #475569;">
             Best regards,<br>
-            <strong>Streamline Team</strong>
+            <strong>LampaIZderzak.pl Team</strong>
           </p>
         </div>
         <div class="footer">
-          <p style="margin: 0;">This is a direct response to your inquiry with Streamline.</p>
+          <p style="margin: 0;">This is a direct response to your inquiry with LampaIZderzak.pl.</p>
         </div>
       </div>
     </body>
@@ -66,9 +66,9 @@ export const replyEmail = async (
   `;
 
   const mailOptions = {
-    from: `"Streamline Support" <${fromAddress}>`,
+    from: `"LampaIZderzak.pl Support" <${fromAddress}>`,
     to: email,
-    subject: subject || "Response to your inquiry at Streamline",
+    subject: subject || "Response to your inquiry at LampaIZderzak.pl",
     html: htmlContent,
     text: content,
   };

@@ -102,7 +102,7 @@ export default function PolicyPageView({
               <span>{t.policy.lastUpdated} {lastUpdated}</span>
             </div>
             <span>•</span>
-            <span>Motorium Automotive</span>
+            <span>LampaIZderzak.pl</span>
           </div>
         </div>
 

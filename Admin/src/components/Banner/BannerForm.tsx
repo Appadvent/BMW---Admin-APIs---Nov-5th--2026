@@ -382,7 +382,7 @@ const BannerForm: React.FC = () => {
               <Input
                 value={label}
                 onChange={(e) => setLabel(e.target.value.slice(0, 100))}
-                placeholder="e.g. ARCHITECTURAL HARDWARE & HOME SOLUTIONS"
+                placeholder="e.g. GENUINE OEM BODY & LIGHTING PARTS"
                 className="rounded-xl py-2 px-3 text-sm"
               />
             </div>
@@ -423,7 +423,7 @@ const BannerForm: React.FC = () => {
               <Input
                 value={heading}
                 onChange={(e) => setHeading(e.target.value.slice(0, 180))}
-                placeholder="e.g. Better Spaces. Smarter Living."
+                placeholder="e.g. Premium Replacements. Perfect Fitment."
                 className="rounded-xl py-2.5 px-3 text-base font-bold text-gray-900"
                 required
               />
@@ -443,7 +443,7 @@ const BannerForm: React.FC = () => {
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 500))}
-                placeholder="e.g. Discover innovative architectural hardware and home solutions designed to combine style, durability, and functionality."
+                placeholder="e.g. Discover OEM bumpers, LED headlights, grilles, and exterior parts for European and Japanese vehicles."
                 className="rounded-xl p-3 text-sm"
               />
             </div>
@@ -530,7 +530,7 @@ const BannerForm: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
             <div className="md:col-span-7 space-y-4">
               <p className="text-xs text-gray-500 leading-relaxed">
-                Add an optional product / architectural visual displayed in the arch showcase frame alongside the headline. If omitted, the text will take full width.
+                Add an optional product / automotive visual displayed alongside the headline. If omitted, the text will take full width.
               </p>
 
               <div className="space-y-2">
