@@ -24,7 +24,7 @@ export const replyEmail = async (
 ) => {
   const transporter = getMailTransporter();
   const fromAddress =
-    process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER || "kontakt@lampaizderzak.pl";
+  process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.EMAIL_USER || "kontakt@lampaizderzak.pl";
 
   const htmlContent = `
   <!DOCTYPE html>

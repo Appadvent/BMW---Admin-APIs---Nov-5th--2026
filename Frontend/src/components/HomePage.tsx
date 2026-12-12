@@ -612,74 +612,74 @@ export default function HomePage() {
       {/* ========================================================================= */}
       <section id="vehicle-search-widget" className="relative w-full border-b border-[#26354A] bg-[#081516]">
         <div className="pt-6 sm:pt-8 pb-10 sm:pb-12 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="gsap-brand-header flex flex-col items-start justify-between mb-4 sm:mb-6">
-          <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
-            {t.home.brandsKicker}
-          </span>
-          <AnimatedText
-            text={t.home.brandsTitle}
-            variant="typewriter-char"
-            as="h2"
-            trigger="#vehicle-search-widget"
-            duration={0.45}
-            stagger={0.02}
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-bold text-white tracking-tight"
-          />
-        </div>
+          {/* Header */}
+          <div className="gsap-brand-header flex flex-col items-start justify-between mb-4 sm:mb-6">
+            <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
+              {t.home.brandsKicker}
+            </span>
+            <AnimatedText
+              text={t.home.brandsTitle}
+              variant="typewriter-char"
+              as="h2"
+              trigger="#vehicle-search-widget"
+              duration={0.45}
+              stagger={0.02}
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-bold text-white tracking-tight"
+            />
+          </div>
 
-        {/* 4 Brand Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 items-stretch">
-          {brandCards.map((b) => (
-            <Link
-              key={b.name}
-              href={`/products?brand=${encodeURIComponent(b.brandParam)}`}
-              className="gsap-brand-card group relative rounded-[8px] overflow-hidden border border-[#1E293B]/80 hover:border-[#00E5EE]/70 bg-[#0B1522] h-[355px] sm:h-[365px] flex flex-col justify-between p-4 transition-all duration-300 hover:shadow-xl hover:shadow-cyan-950/25"
-            >
-              {/* Card Background Car Photo */}
-              <div className="absolute inset-0 z-0">
-                <img
-                  src={b.image}
-                  alt={b.name}
-                  className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ${b.name === "BMW" ? "object-[center_top]" : "object-center"}`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/25 pointer-events-none" />
-              </div>
-
-              {/* Top Row: Prominent Larger Brand Logos on top-left + Index number on top-right */}
-              <div className="relative z-10 flex items-start justify-between w-full">
-                <div
-                  className={`flex items-center justify-center shrink-0 ${b.containerStyle}`}
-                >
+          {/* 4 Brand Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 items-stretch">
+            {brandCards.map((b) => (
+              <Link
+                key={b.name}
+                href={`/products?brand=${encodeURIComponent(b.brandParam)}`}
+                className="gsap-brand-card group relative rounded-[8px] overflow-hidden border border-[#1E293B]/80 hover:border-[#00E5EE]/70 bg-[#0B1522] h-[355px] sm:h-[365px] flex flex-col justify-between p-4 transition-all duration-300 hover:shadow-xl hover:shadow-cyan-950/25"
+              >
+                {/* Card Background Car Photo */}
+                <div className="absolute inset-0 z-0">
                   <img
-                    src={b.logo}
-                    alt={`${b.name} Logo`}
-                    className={b.logoStyle}
+                    src={b.image}
+                    alt={b.name}
+                    className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ${b.name === "BMW" ? "object-[center_top]" : "object-center"}`}
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/25 pointer-events-none" />
                 </div>
-                {b.num && (
-                  <span className="text-[11px] sm:text-xs font-mono text-white/60 tracking-wider">
-                    {b.num}
-                  </span>
-                )}
-              </div>
 
-              {/* Bottom Content */}
-              <div className="relative z-10 mt-auto">
-                <h3 className="text-[25px] font-bold text-white mb-1 leading-snug group-hover:text-[#00E5EE] transition-colors">
-                  {b.name}
-                </h3>
-                <p className="text-[#D2D3D4] text-[14px] sm:text-[15px] leading-[1.35] mb-2.5 line-clamp-2 max-w-[220px]">
-                  {b.desc}
-                </p>
-                <div className="inline-flex items-center gap-1.5 text-[14px] sm:text-[15px] font-semibold text-[#00E5EE] group-hover:text-[#3bf7ff] transition-colors">
-                  <span>{t.home.browseParts}</span>
-                  <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                {/* Top Row: Prominent Larger Brand Logos on top-left + Index number on top-right */}
+                <div className="relative z-10 flex items-start justify-between w-full">
+                  <div
+                    className={`flex items-center justify-center shrink-0 ${b.containerStyle}`}
+                  >
+                    <img
+                      src={b.logo}
+                      alt={`${b.name} Logo`}
+                      className={b.logoStyle}
+                    />
+                  </div>
+                  {b.num && (
+                    <span className="text-[11px] sm:text-xs font-mono text-white/60 tracking-wider">
+                      {b.num}
+                    </span>
+                  )}
                 </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+
+                {/* Bottom Content */}
+                <div className="relative z-10 mt-auto">
+                  <h3 className="text-[25px] font-bold text-white mb-1 leading-snug group-hover:text-[#00E5EE] transition-colors">
+                    {b.name}
+                  </h3>
+                  <p className="text-[#D2D3D4] text-[14px] sm:text-[15px] leading-[1.35] mb-2.5 line-clamp-2 max-w-[220px]">
+                    {b.desc}
+                  </p>
+                  <div className="inline-flex items-center gap-1.5 text-[14px] sm:text-[15px] font-semibold text-[#00E5EE] group-hover:text-[#3bf7ff] transition-colors">
+                    <span>{t.home.browseParts}</span>
+                    <span className="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -688,93 +688,93 @@ export default function HomePage() {
       {/* ========================================================================= */}
       <section id="categories-section" className="w-full border-b border-[#26354A] bg-[#000000]">
         <div className="py-16 sm:py-20 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="gsap-cat-header mb-8">
-          <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2">
-            {t.home.categoriesKicker}
-          </p>
-          <AnimatedText
-            text={t.home.categoriesTitle}
-            variant="typewriter-char"
-            as="h2"
-            trigger="#categories-section"
-            duration={0.45}
-            stagger={0.02}
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-bold text-white tracking-tight"
-          />
-        </div>
-
-        {/* Dynamic Categories Grid from Backend */}
-        {dynamicCategories.length > 0 ? (
-          <div className="space-y-3.5">
-            {/* Top Row: First 2 Categories */}
-            {topCategories.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {topCategories.map((cat: any) => (
-                  <Link
-                    key={cat.id || cat.name}
-                    href={cat.href}
-                    className="gsap-cat-card group relative overflow-hidden border border-[#23354E]/60 bg-[#0B1522] h-[210px] sm:h-[240px] flex flex-col justify-end p-6 transition-all duration-300 hover:border-[#00C2CB] hover:shadow-xl hover:shadow-cyan-950/30"
-                  >
-                    <div className="absolute inset-0 z-0">
-                      <img
-                        src={cat.image}
-                        alt={cat.name}
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                    </div>
-                    <div className="relative z-10">
-                      <h3 className={categoryCardStyles.title}>
-                        {cat.name}
-                      </h3>
-                      <div className={categoryCardStyles.action}>
-                        <span>{categoryCardStyles.actionText}</span>
-                        <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-
-            {/* Bottom Row: Remaining Categories from Admin */}
-            {bottomCategories.length > 0 && (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-                {bottomCategories.map((cat: any) => (
-                  <Link
-                    key={cat.id || cat.name}
-                    href={cat.href}
-                    className="gsap-cat-card group relative overflow-hidden border border-[#23354E]/60 bg-[#0B1522] h-[190px] sm:h-[210px] flex flex-col justify-end p-5 transition-all duration-300 hover:border-[#00C2CB] hover:shadow-xl hover:shadow-cyan-950/30"
-                  >
-                    <div className="absolute inset-0 z-0">
-                      <img
-                        src={cat.image}
-                        alt={cat.name}
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
-                    </div>
-                    <div className="relative z-10">
-                      <h3 className={categoryCardStyles.title}>
-                        {cat.name}
-                      </h3>
-                      <div className={categoryCardStyles.action}>
-                        <span>{categoryCardStyles.actionText}</span>
-                        <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
+          {/* Header */}
+          <div className="gsap-cat-header mb-8">
+            <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2">
+              {t.home.categoriesKicker}
+            </p>
+            <AnimatedText
+              text={t.home.categoriesTitle}
+              variant="typewriter-char"
+              as="h2"
+              trigger="#categories-section"
+              duration={0.45}
+              stagger={0.02}
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-bold text-white tracking-tight"
+            />
           </div>
-        ) : (
-          <div className="py-16 text-center text-slate-400 bg-[#070e12] border border-white/5 p-8 rounded">
-            <p className="text-base text-slate-300">{t.home.noCategories}</p>
-            <p className="text-xs text-slate-500 mt-1">{t.home.noCategoriesHint}</p>
-          </div>
-        )}
+
+          {/* Dynamic Categories Grid from Backend */}
+          {dynamicCategories.length > 0 ? (
+            <div className="space-y-3.5">
+              {/* Top Row: First 2 Categories */}
+              {topCategories.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {topCategories.map((cat: any) => (
+                    <Link
+                      key={cat.id || cat.name}
+                      href={cat.href}
+                      className="gsap-cat-card group relative overflow-hidden border border-[#23354E]/60 bg-[#0B1522] h-[210px] sm:h-[240px] flex flex-col justify-end p-6 transition-all duration-300 hover:border-[#00C2CB] hover:shadow-xl hover:shadow-cyan-950/30"
+                    >
+                      <div className="absolute inset-0 z-0">
+                        <img
+                          src={cat.image}
+                          alt={cat.name}
+                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                      </div>
+                      <div className="relative z-10">
+                        <h3 className={categoryCardStyles.title}>
+                          {cat.name}
+                        </h3>
+                        <div className={categoryCardStyles.action}>
+                          <span>{categoryCardStyles.actionText}</span>
+                          <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {/* Bottom Row: Remaining Categories from Admin */}
+              {bottomCategories.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+                  {bottomCategories.map((cat: any) => (
+                    <Link
+                      key={cat.id || cat.name}
+                      href={cat.href}
+                      className="gsap-cat-card group relative overflow-hidden border border-[#23354E]/60 bg-[#0B1522] h-[190px] sm:h-[210px] flex flex-col justify-end p-5 transition-all duration-300 hover:border-[#00C2CB] hover:shadow-xl hover:shadow-cyan-950/30"
+                    >
+                      <div className="absolute inset-0 z-0">
+                        <img
+                          src={cat.image}
+                          alt={cat.name}
+                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                      </div>
+                      <div className="relative z-10">
+                        <h3 className={categoryCardStyles.title}>
+                          {cat.name}
+                        </h3>
+                        <div className={categoryCardStyles.action}>
+                          <span>{categoryCardStyles.actionText}</span>
+                          <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="py-16 text-center text-slate-400 bg-[#070e12] border border-white/5 p-8 rounded">
+              <p className="text-base text-slate-300">{t.home.noCategories}</p>
+              <p className="text-xs text-slate-500 mt-1">{t.home.noCategoriesHint}</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -783,110 +783,110 @@ export default function HomePage() {
       {/* ========================================================================= */}
       <section id="msp-section" className="w-full border-b border-[#26354A]/40 bg-[#081516]">
         <div className="pt-20 pb-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="gsap-msp-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-9">
-          <div>
-            <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
-              {t.home.recommendedKicker}
-            </p>
-            <AnimatedText
-              text={t.home.recommendedTitle}
-              variant="typewriter-char"
-              as="h2"
-              trigger="#msp-section"
-              duration={0.45}
-              stagger={0.02}
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-extrabold text-white tracking-tight leading-none"
-            />
+          {/* Header */}
+          <div className="gsap-msp-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-9">
+            <div>
+              <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
+                {t.home.recommendedKicker}
+              </p>
+              <AnimatedText
+                text={t.home.recommendedTitle}
+                variant="typewriter-char"
+                as="h2"
+                trigger="#msp-section"
+                duration={0.45}
+                stagger={0.02}
+                className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-extrabold text-white tracking-tight leading-none"
+              />
+            </div>
+            <Link
+              href="/products"
+              className="bg-white hover:bg-slate-100 text-[#0B0F19] text-[14px] font-bold px-5 py-2.5 rounded shadow transition-all cursor-pointer"
+            >
+              {t.home.viewAll}
+            </Link>
           </div>
-          <Link
-            href="/products"
-            className="bg-white hover:bg-slate-100 text-[#0B0F19] text-[14px] font-bold px-5 py-2.5 rounded shadow transition-all cursor-pointer"
-          >
-            {t.home.viewAll}
-          </Link>
-        </div>
 
-        {/* Dynamic Products from Backend */}
-        {products && products.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {products.slice(0, 4).map((p: any, idx: number) => {
-              const specs = Array.isArray(p.specifications) ? p.specifications : [];
-              const findSpec = (keyword: string) =>
-                specs.find((s: any) => s.name?.toLowerCase().includes(keyword))?.value;
+          {/* Dynamic Products from Backend */}
+          {products && products.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {products.slice(0, 4).map((p: any, idx: number) => {
+                const specs = Array.isArray(p.specifications) ? p.specifications : [];
+                const findSpec = (keyword: string) =>
+                  specs.find((s: any) => s.name?.toLowerCase().includes(keyword))?.value;
 
-              const title = (language === "pl" && p.titlePl) ? p.titlePl : (p.title || p.name || 'Automotive Replacement Part');
-              const badge = p.make?.toUpperCase() || (p.tag ? p.tag.toUpperCase() : 'OEM');
-              const vehicle = p.model || findSpec('model') || findSpec('version') || 'OEM Specification';
-              const number = p.oemNumber || findSpec('oem') || findSpec('number') || 'OEM: Available';
-              const finish = p.finish || findSpec('finish') || 'To be painted';
-              const image = p.image || p.images?.[0] || p.thumbnail || '/products/bumper_assy_row_1.jpeg';
-              const productId = p.id || p._id || idx + 1;
+                const title = (language === "pl" && p.titlePl) ? p.titlePl : (p.title || p.name || 'Automotive Replacement Part');
+                const badge = p.make?.toUpperCase() || (p.tag ? p.tag.toUpperCase() : 'OEM');
+                const vehicle = p.model || findSpec('model') || findSpec('version') || 'OEM Specification';
+                const number = p.oemNumber || findSpec('oem') || findSpec('number') || 'OEM: Available';
+                const finish = p.finish || findSpec('finish') || 'To be painted';
+                const image = p.image || p.images?.[0] || p.thumbnail || '/products/bumper_assy_row_1.jpeg';
+                const productId = p.id || p._id || idx + 1;
 
-              return (
-                <div
-                  key={productId}
-                  className="gsap-msp-card bg-white rounded-none overflow-hidden flex flex-col justify-between text-[#111827] shadow-xl border border-white/10"
-                >
-                  {/* Product Photo with Badge */}
-                  <div className="relative h-44 sm:h-[185px] w-full bg-black overflow-hidden">
-                    <Link href={`/products/${productId}`} className="block w-full h-full">
-                      <img
-                        src={image}
-                        alt={title}
-                        className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
-                      />
-                    </Link>
-                    <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
-                      <span className="bg-[#11161f]/40 backdrop-blur-sm text-[#00E5EE] text-[10px] font-bold px-2 py-0.5 border-[#00E5EE]/40 uppercase tracking-wider">
-                        {badge}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Product Info Table */}
-                  <div className="p-5 flex-1 flex flex-col justify-between bg-white">
-                    <div>
-                      <h4 className="text-[15px] font-bold text-slate-900 mb-4 min-h-[42px] leading-snug line-clamp-2">
-                        <Link href={`/products/${productId}`} className="hover:text-[#00C2CB] transition-colors">
-                          {title}
-                        </Link>
-                      </h4>
-
-                      <div className="space-y-2.5 border-t border-slate-100 pt-3 text-[12px] text-[#11161f] mb-6">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[#686B70]">{t.home.vehicleLabel}</span>
-                          <span className="font-semibold text-[#11161f] truncate max-w-[150px]">{vehicle}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[#686B70]">{t.home.numberLabel}</span>
-                          <span className="font-mono text-[#11161f] truncate max-w-[150px]">{number}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[#686B70]">{t.home.finishLabel}</span>
-                          <span className="font-semibold text-[#11161f] truncate max-w-[150px]">{finish}</span>
-                        </div>
+                return (
+                  <div
+                    key={productId}
+                    className="gsap-msp-card bg-white rounded-none overflow-hidden flex flex-col justify-between text-[#111827] shadow-xl border border-white/10"
+                  >
+                    {/* Product Photo with Badge */}
+                    <div className="relative h-44 sm:h-[185px] w-full bg-black overflow-hidden">
+                      <Link href={`/products/${productId}`} className="block w-full h-full">
+                        <img
+                          src={image}
+                          alt={title}
+                          className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
+                        />
+                      </Link>
+                      <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
+                        <span className="bg-[#11161f]/40 backdrop-blur-sm text-[#00E5EE] text-[10px] font-bold px-2 py-0.5 border-[#00E5EE]/40 uppercase tracking-wider">
+                          {badge}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Cyan Inquire Button */}
-                    <Link
-                      href={`/inquiry?part=${encodeURIComponent(title)}&oem=${encodeURIComponent(number)}&model=${encodeURIComponent(vehicle)}`}
-                      className="w-full bg-[#33FDFF] hover:bg-[#00c8d1] text-[#111214] text-[15px] font-bold py-3 px-3 rounded text-center transition-colors shadow-sm block"
-                    >
-                      {t.home.inquirePart}
-                    </Link>
+                    {/* Product Info Table */}
+                    <div className="p-5 flex-1 flex flex-col justify-between bg-white">
+                      <div>
+                        <h4 className="text-[15px] font-bold text-slate-900 mb-4 min-h-[42px] leading-snug line-clamp-2">
+                          <Link href={`/products/${productId}`} className="hover:text-[#00C2CB] transition-colors">
+                            {title}
+                          </Link>
+                        </h4>
+
+                        <div className="space-y-2.5 border-t border-slate-100 pt-3 text-[12px] text-[#11161f] mb-6">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[#686B70]">{t.home.vehicleLabel}</span>
+                            <span className="font-semibold text-[#11161f] truncate max-w-[150px]">{vehicle}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[#686B70]">{t.home.numberLabel}</span>
+                            <span className="font-mono text-[#11161f] truncate max-w-[150px]">{number}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[#686B70]">{t.home.finishLabel}</span>
+                            <span className="font-semibold text-[#11161f] truncate max-w-[150px]">{finish}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Cyan Inquire Button */}
+                      <Link
+                        href={`/inquiry?part=${encodeURIComponent(title)}&oem=${encodeURIComponent(number)}&model=${encodeURIComponent(vehicle)}`}
+                        className="w-full bg-[#33FDFF] hover:bg-[#00c8d1] text-[#111214] text-[15px] font-bold py-3 px-3 rounded text-center transition-colors shadow-sm block"
+                      >
+                        {t.home.inquirePart}
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="py-16 text-center text-slate-400 bg-[#070e12] border border-white/5 p-8 rounded">
-            <p className="text-base text-slate-300">{t.home.noPartsListed}</p>
-            <p className="text-xs text-slate-500 mt-1">{t.home.noPartsListedHint}</p>
-          </div>
-        )}
+                );
+              })}
+            </div>
+          ) : (
+            <div className="py-16 text-center text-slate-400 bg-[#070e12] border border-white/5 p-8 rounded">
+              <p className="text-base text-slate-300">{t.home.noPartsListed}</p>
+              <p className="text-xs text-slate-500 mt-1">{t.home.noPartsListedHint}</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -895,76 +895,76 @@ export default function HomePage() {
       {/* ========================================================================= */}
       <section id="compat-section" className="w-full border-b border-[#26354A]/40 bg-[#000000]">
         <div className="py-16 sm:py-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left Column: Car Front-End Image */}
-          <div className="gsap-compat-img lg:col-span-5 relative overflow-hidden border border-white/10 bg-[#0d141e] aspect-square flex items-center justify-center shadow-2xl group">
-            <img
-              src="/compatibility_bmw_m5.jpg"
-              alt="BMW M5 Front End Compatibility Verification"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-5 border border-white/20 pointer-events-none rounded-sm" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left Column: Car Front-End Image */}
+            <div className="gsap-compat-img lg:col-span-5 relative overflow-hidden border border-white/10 bg-[#0d141e] aspect-square flex items-center justify-center shadow-2xl group">
+              <img
+                src="/compatibility_bmw_m5.jpg"
+                alt="BMW M5 Front End Compatibility Verification"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-5 border border-white/20 pointer-events-none rounded-sm" />
 
-            <div className="absolute top-[32%] right-6 bg-[#161a23]/90 backdrop-blur-md px-3 py-1.5 rounded border border-white/10 flex items-center gap-2 shadow-xl">
-              <span className="text-[10px] font-mono font-bold text-slate-300 tracking-wider">PDC</span>
-              <span className="text-[10px] font-mono font-bold text-[#00E5EE] tracking-wider">CHECK</span>
+              <div className="absolute top-[32%] right-6 bg-[#161a23]/90 backdrop-blur-md px-3 py-1.5 rounded border border-white/10 flex items-center gap-2 shadow-xl">
+                <span className="text-[10px] font-mono font-bold text-slate-300 tracking-wider">PDC</span>
+                <span className="text-[10px] font-mono font-bold text-[#00E5EE] tracking-wider">CHECK</span>
+              </div>
+              <div className="absolute bottom-[28%] left-8 bg-[#161a23]/90 backdrop-blur-md px-3 py-1.5 rounded border border-white/10 flex items-center gap-2 shadow-xl">
+                <span className="text-[10px] font-mono font-bold text-slate-300 tracking-wider">OEM</span>
+                <span className="text-[10px] font-mono font-bold text-[#00E5EE] tracking-wider">MATCH</span>
+              </div>
             </div>
-            <div className="absolute bottom-[28%] left-8 bg-[#161a23]/90 backdrop-blur-md px-3 py-1.5 rounded border border-white/10 flex items-center gap-2 shadow-xl">
-              <span className="text-[10px] font-mono font-bold text-slate-300 tracking-wider">OEM</span>
-              <span className="text-[10px] font-mono font-bold text-[#00E5EE] tracking-wider">MATCH</span>
+
+            {/* Right Column: Compatibility Checklist & Copy */}
+            <div className="gsap-compat-content lg:col-span-7 flex flex-col justify-center">
+              <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
+                {t.home.compatKicker}
+              </span>
+              <AnimatedText
+                text={t.home.compatTitle}
+                variant="typewriter-char"
+                as="h2"
+                trigger="#compat-section"
+                duration={0.45}
+                stagger={0.02}
+                className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-medium text-white tracking-tight leading-[1.15] mb-4"
+              />
+              <AnimatedText
+                text={t.home.compatDesc}
+                variant="smooth-paragraph"
+                as="p"
+                trigger="#compat-section"
+                duration={0.4}
+                stagger={0.015}
+                className="text-[#E6E8E8] text-sm sm:text-base md:text-[18px] leading-relaxed mb-8 max-w-xl"
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mb-8">
+                {t.home.compatCheckItems.map((item, idx) => (
+                  <div key={idx} className="gsap-compat-item flex items-center gap-2.5 text-[14px] text-[#FFFFFF] font-regular">
+                    <Check size={14} className="text-[#00E5EE] shrink-0" strokeWidth={2.5} />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <Link
+                  href="/contact-us?subject=Compatibility+Verification"
+                  className="bg-[#33FDFF] hover:bg-[#00c8d1] text-[#0B0F19] px-7 py-3 rounded-md text-[14px] sm:text-[16px] font-bold shadow-md transition-all cursor-pointer"
+                >
+                  {t.home.verifyPart}
+                </Link>
+                <Link
+                  href="/contact-us"
+                  className="inline-flex items-center gap-1.5 text-[#F3F3F3] hover:text-white px-4 py-3 text-[14px] sm:text-[14px] font-bold transition-colors"
+                >
+                  <span>{t.home.contactAdvisor}</span>
+                  <ChevronRight size={14} className="text-slate-400" />
+                </Link>
+              </div>
             </div>
           </div>
-
-          {/* Right Column: Compatibility Checklist & Copy */}
-          <div className="gsap-compat-content lg:col-span-7 flex flex-col justify-center">
-            <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-2.5">
-              {t.home.compatKicker}
-            </span>
-            <AnimatedText
-              text={t.home.compatTitle}
-              variant="typewriter-char"
-              as="h2"
-              trigger="#compat-section"
-              duration={0.45}
-              stagger={0.02}
-              className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-medium text-white tracking-tight leading-[1.15] mb-4"
-            />
-            <AnimatedText
-              text={t.home.compatDesc}
-              variant="smooth-paragraph"
-              as="p"
-              trigger="#compat-section"
-              duration={0.4}
-              stagger={0.015}
-              className="text-[#E6E8E8] text-sm sm:text-base md:text-[18px] leading-relaxed mb-8 max-w-xl"
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mb-8">
-              {t.home.compatCheckItems.map((item, idx) => (
-                <div key={idx} className="gsap-compat-item flex items-center gap-2.5 text-[14px] text-[#FFFFFF] font-regular">
-                  <Check size={14} className="text-[#00E5EE] shrink-0" strokeWidth={2.5} />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4">
-              <Link
-                href="/contact-us?subject=Compatibility+Verification"
-                className="bg-[#33FDFF] hover:bg-[#00c8d1] text-[#0B0F19] px-7 py-3 rounded-md text-[14px] sm:text-[16px] font-bold shadow-md transition-all cursor-pointer"
-              >
-                {t.home.verifyPart}
-              </Link>
-              <Link
-                href="/contact-us"
-                className="inline-flex items-center gap-1.5 text-[#F3F3F3] hover:text-white px-4 py-3 text-[14px] sm:text-[14px] font-bold transition-colors"
-              >
-                <span>{t.home.contactAdvisor}</span>
-                <ChevronRight size={14} className="text-slate-400" />
-              </Link>
-            </div>
-          </div>
-        </div>
         </div>
       </section>
 
@@ -973,41 +973,41 @@ export default function HomePage() {
       {/* ========================================================================= */}
       <section id="process-section" className="w-full bg-[#081516]">
         <div className="pt-20 pb-24 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="gsap-process-header mb-14">
-          <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-3">
-            {t.home.processKicker}
-          </p>
-          <AnimatedText
-            text={t.home.processTitle}
-            variant="typewriter-char"
-            as="h2"
-            trigger="#process-section"
-            duration={0.45}
-            stagger={0.02}
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-medium text-white tracking-tight leading-none"
-          />
-        </div>
+          <div className="gsap-process-header mb-14">
+            <p className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-3">
+              {t.home.processKicker}
+            </p>
+            <AnimatedText
+              text={t.home.processTitle}
+              variant="typewriter-char"
+              as="h2"
+              trigger="#process-section"
+              duration={0.45}
+              stagger={0.02}
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-medium text-white tracking-tight leading-none"
+            />
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0">
-          {t.home.processSteps.map((item, idx) => (
-            <div
-              key={idx}
-              className="gsap-process-step border-l border-white/10 pl-6 sm:pl-7 pr-4 py-2 flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-[#33FDFF] font-mono font-extrabold text-[13px] uppercase tracking-widest block mb-8">
-                  {item.step}
-                </span>
-                <h3 className="text-[#FFFFFF] font-semibold text-[20px] mb-3">
-                  {item.title}
-                </h3>
-                <p className="text-[14px] text-[#686B70] font-regular leading-relaxed">
-                  {item.desc}
-                </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0">
+            {t.home.processSteps.map((item, idx) => (
+              <div
+                key={idx}
+                className="gsap-process-step border-l border-white/10 pl-6 sm:pl-7 pr-4 py-2 flex flex-col justify-between"
+              >
+                <div>
+                  <span className="text-[#33FDFF] font-mono font-extrabold text-[13px] uppercase tracking-widest block mb-8">
+                    {item.step}
+                  </span>
+                  <h3 className="text-[#FFFFFF] font-semibold text-[20px] mb-3">
+                    {item.title}
+                  </h3>
+                  <p className="text-[14px] text-[#686B70] font-regular leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -1178,44 +1178,44 @@ export default function HomePage() {
       {/* ========================================================================= */}
       <section id="help-section" className="w-full text-center bg-[#081516]">
         <div className="pt-20 pb-28 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="gsap-help-box max-w-3xl mx-auto flex flex-col items-center">
-          <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-3 block">
-            {t.home.helpKicker}
-          </span>
-          <AnimatedText
-            text={t.home.helpTitle}
-            variant="typewriter-char"
-            as="h2"
-            trigger="#help-section"
-            duration={0.45}
-            stagger={0.02}
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-extrabold text-white tracking-tight mb-4 leading-tight"
-          />
-          <AnimatedText
-            text={t.home.helpDesc}
-            variant="smooth-paragraph"
-            as="p"
-            trigger="#help-section"
-            duration={0.4}
-            stagger={0.015}
-            className="text-[#9CA2A2] text-[14px] font-regular sm:text-sm leading-relaxed mb-8 max-w-xl"
-          />
+          <div className="gsap-help-box max-w-3xl mx-auto flex flex-col items-center">
+            <span className="text-[#33FDFF] font-bold text-[14px] uppercase tracking-[0.2em] mb-3 block">
+              {t.home.helpKicker}
+            </span>
+            <AnimatedText
+              text={t.home.helpTitle}
+              variant="typewriter-char"
+              as="h2"
+              trigger="#help-section"
+              duration={0.45}
+              stagger={0.02}
+              className="text-2xl sm:text-3xl md:text-4xl lg:text-[46px] font-extrabold text-white tracking-tight mb-4 leading-tight"
+            />
+            <AnimatedText
+              text={t.home.helpDesc}
+              variant="smooth-paragraph"
+              as="p"
+              trigger="#help-section"
+              duration={0.4}
+              stagger={0.015}
+              className="text-[#9CA2A2] text-[14px] font-regular sm:text-sm leading-relaxed mb-8 max-w-xl"
+            />
 
-          <div className="flex flex-wrap items-center justify-center gap-3.5">
-            <Link
-              href="/products"
-              className="bg-[#00E5EE] hover:bg-[#00c8d1] text-[#081516] px-7 py-3 rounded text-[14px] sm:text-[15px] font-bold shadow-md transition-all cursor-pointer min-w-[120px]"
-            >
-              {t.home.findPart}
-            </Link>
-            <Link
-              href="/contact-us"
-              className="bg-white hover:bg-slate-100 text-[#111214] px-7 py-3 rounded text-[14px] sm:text-[15px] font-bold shadow-md transition-all cursor-pointer min-w-[120px]"
-            >
-              {t.home.contactUs}
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-3.5">
+              <Link
+                href="/products"
+                className="bg-[#00E5EE] hover:bg-[#00c8d1] text-[#081516] px-7 py-3 rounded text-[14px] sm:text-[15px] font-bold shadow-md transition-all cursor-pointer min-w-[120px]"
+              >
+                {t.home.findPart}
+              </Link>
+              <Link
+                href="/contact-us"
+                className="bg-white hover:bg-slate-100 text-[#111214] px-7 py-3 rounded text-[14px] sm:text-[15px] font-bold shadow-md transition-all cursor-pointer min-w-[120px]"
+              >
+                {t.home.contactUs}
+              </Link>
+            </div>
           </div>
-        </div>
         </div>
       </section>
     </main>
