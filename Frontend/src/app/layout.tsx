@@ -15,13 +15,12 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://lampaizderzak.pl").replace(/\/+$/, "");
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "LampaIZderzak.pl | Automotive OEM Replacement Parts",
-    template: "%s | LampaIZderzak.pl",
+  robots: {
+    index: false,
+    follow: false,
   },
-  description:
-    "Catalogue of genuine OEM replacement bumpers, shells, headlights, lenses, and housings for BMW, Mercedes-Benz, Audi, Range Rover, and Toyota. Guaranteed fitment verification via VIN.",
+  title: "Automotive OEM Replacement Parts | Bumpers, Headlights, Housings",
+  description: "Catalogue of genuine OEM replacement bumpers, shells, headlights, lenses, and housings for BMW, Mercedes-Benz, Audi, and Range Rover. Guaranteed fitment verification via VIN.",
   keywords: [
     "LampaIZderzak",
     "LampaIZderzak.pl",
