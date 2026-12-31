@@ -13,6 +13,10 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 
 export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
   title: "Automotive OEM Replacement Parts | Bumpers, Headlights, Housings",
   description: "Catalogue of genuine OEM replacement bumpers, shells, headlights, lenses, and housings for BMW, Mercedes-Benz, Audi, and Range Rover. Guaranteed fitment verification via VIN.",
   keywords: [
