@@ -90,7 +90,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="pl" className={`${inter.variable} ${manrope.variable}`}>
       <body className={`${inter.className} min-h-screen m-0 overflow-x-hidden`}>
         <Providers>
           <ScrollToTop />

@@ -40,13 +40,13 @@ interface LanguageContextType {
 }
 
 const LanguageContext = createContext<LanguageContextType>({
-  language: "en",
+  language: "pl",
   setLanguage: () => {},
-  t: translations.en,
+  t: translations.pl,
 });
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
-  const [language, setLanguageState] = useState<Language>("en");
+  const [language, setLanguageState] = useState<Language>("pl");
 
   useEffect(() => {
     try {
@@ -55,7 +55,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
         setLanguageState(saved);
         document.documentElement.lang = saved;
       } else {
-        document.documentElement.lang = "en";
+        document.documentElement.lang = "pl";
       }
     } catch {
       // Ignore storage access errors
