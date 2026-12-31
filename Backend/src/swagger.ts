@@ -6,8 +6,8 @@ const isProduction = process.env.NODE_ENV === "production";
 
 const doc = {
     info: {
-        title: "Streamline Factory API",
-        description: "Standardized Swagger API Documentation for Streamline Factory backend",
+        title: "LampaIZderzak.pl Automotive Parts API",
+        description: "Standardized Swagger API Documentation for LampaIZderzak.pl automotive OEM parts backend",
         version: "1.0.0",
     },
     host: isProduction ? "15.206.197.114:5000" : "localhost:5000",

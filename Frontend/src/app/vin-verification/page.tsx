@@ -59,7 +59,7 @@ export default function VinVerificationPage() {
       await dispatch(
         sendContact({
           name: "VIN Verification Request",
-          email: "vin-verification@motorium.pl",
+          email: "vin-verification@lampaizderzak.pl",
           phone: "+48 000 000 000",
           category: vehicleMake || "VIN Verification",
           carModel: vehicleMake || "",
